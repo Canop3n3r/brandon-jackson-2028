@@ -184,6 +184,32 @@
       text-decoration: none;
     }
     .nav-links a:hover { color: var(--gold); }
+    .nav-soon {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 5px 1px;
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      line-height: 1.2;
+      vertical-align: 2px;
+      color: var(--black);
+      background: var(--gold);
+    }
+    @media (min-width: 721px) {
+      .nav-links a { white-space: nowrap; }
+    }
+    @media (min-width: 721px) and (max-width: 1060px) {
+      .nav-links { gap: 18px; }
+      .nav-links a { font-size: 0.74rem; letter-spacing: 0.08em; }
+    }
+    @media (min-width: 721px) and (max-width: 860px) {
+      .nav-inner { gap: 12px; }
+      .nav-links { gap: 12px; }
+      .nav-links a { font-size: 0.66rem; letter-spacing: 0.05em; }
+      .nav-links .btn-nav { padding: 0.6rem 0.8rem; }
+      .nav-soon { margin-left: 4px; padding: 2px 4px 1px; font-size: 0.5rem; }
+    }
 
     .btn {
       display: inline-flex;
@@ -807,6 +833,8 @@
         <li><a href="#about">About</a></li>
         <li><a href="#issues">Issues</a></li>
         <li><a href="#road">The Road</a></li>
+        <li><a href="/events/">Events<span class="nav-soon">Soon</span></a></li>
+        <li><a href="/store/">Store<span class="nav-soon">Soon</span></a></li>
         <li><a href="#involved">Volunteer</a></li>
         <li><a class="btn btn-solid btn-nav" href="#donate">Donate</a></li>
       </ul>
@@ -1213,6 +1241,8 @@
       </div>
       <div class="footer-links">
         <a href="https://www.facebook.com/brandon.jackson.749956" rel="noopener noreferrer" target="_blank">Facebook</a>
+        <a href="/events/">Events</a>
+        <a href="/store/">Store</a>
         <a href="#involved">Volunteer</a>
         <a href="#donate">Donate</a>
         <a class="footer-login" href="/portal/" rel="nofollow">Campaign login</a>

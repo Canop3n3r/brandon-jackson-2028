@@ -2,7 +2,7 @@
 
 Campaign site for Brandon Jackson, seeking the Libertarian Party presidential nomination. Home base: California.
 
-This is a single-page static site (`index.html`). Live at:
+This is a static site: the homepage (`index.html`) plus two "coming soon" placeholder pages, `/events/` ("On the Ground: Events & Rallies") and `/store/` ("Liberty Gear: Campaign Store"), which share `assets/pages.css`. Live at:
 
 https://jacksonforliberty.com/
 
@@ -15,6 +15,9 @@ Before this is treated as an official campaign site, replace these:
 - **Paid-for-by line:** Reads “Paid for by Jackson for Liberty.” Confirm the official committee name and required FEC disclaimer language.
 - **Issue planks:** The six issue cards are starter Libertarian copy, not a confirmed personal platform. Edit them to match Brandon’s positions.
 - **Contact / social:** Campaign email is info@jacksonforliberty.com. Facebook is linked from his public profile. Add additional social accounts and any formal announcement copy when ready.
+
+- **Events page (`/events/`):** Placeholder photo tiles only. Add real event photos and recaps (with dates/places) when available.
+- **Store page (`/store/`):** Placeholder product tiles only; no prices, cart, or payment links. Connect a merch provider before selling anything, and confirm FEC rules for campaign merchandise sales.
 
 ## Campaign portal
 
