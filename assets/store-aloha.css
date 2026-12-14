@@ -1,0 +1,70 @@
+/* Store page only (/store/): a restrained aloha-shirt accent layered on top of pages.css.
+   The print is a single local SVG (assets/aloha-print.svg) used as a CSS mask, so it always
+   takes the site's own gold/ink colors. Nothing here is loaded by any other page. */
+.page-store {
+  --aloha-coral: #E8795B;
+  --aloha-print: url("/assets/aloha-print.svg");
+}
+
+/* Shared helper: a pseudo-element painted with a color/gradient and cut to the print. */
+.page-store .page-hero::after,
+.page-store .aloha-band,
+.page-store .tile::before,
+.page-store .cta::before {
+  -webkit-mask-image: var(--aloha-print);
+  mask-image: var(--aloha-print);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+
+/* Hero: faint gold print fading in from the right edge, behind the text. */
+.page-store .page-hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to left, rgba(254, 209, 5, 0.17), rgba(254, 209, 5, 0.06) 45%, transparent 75%);
+  -webkit-mask-size: 260px 260px; mask-size: 260px 260px;
+  -webkit-mask-position: right -30px top 40px; mask-position: right -30px top 40px;
+}
+.page-store .page-hero { border-bottom: 0; }
+
+/* Thin print band under the hero, like a shirt hem. */
+.page-store .aloha-wrap { position: relative; height: 34px; background: var(--charcoal); border-top: 1px solid var(--gold-line); border-bottom: 1px solid var(--gold-line); overflow: hidden; }
+.page-store .aloha-band {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(254, 209, 5, 0.32), rgba(232, 121, 91, 0.38) 50%, rgba(254, 209, 5, 0.32));
+  -webkit-mask-size: 120px 120px; mask-size: 120px 120px;
+  -webkit-mask-position: 0 -8px; mask-position: 0 -8px;
+}
+
+/* Hibiscus mark in the eyebrow instead of the plain rule. */
+.page-store .eyebrow-flower { display: inline-block; width: 18px; height: 18px; color: var(--aloha-coral); }
+.page-store .eyebrow.has-flower::before { width: 18px; }
+
+/* Product tiles: swap the diagonal stripes for a whisper of print; coral on hover. */
+.page-store .tile { background: var(--ink); border-color: var(--gold-line); overflow: hidden; transition: border-color 0.25s var(--ease); }
+.page-store .tile::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: rgba(254, 209, 5, 0.045);
+  -webkit-mask-size: 180px 180px; mask-size: 180px 180px;
+}
+.page-store .tile > * { position: relative; }
+.page-store .tile-tag { position: absolute; }
+.page-store .tile:hover { border-color: var(--aloha-coral); }
+.page-store .tile:hover svg { color: var(--aloha-coral); opacity: 0.85; }
+.page-store .tile svg { transition: color 0.25s var(--ease), opacity 0.25s var(--ease); }
+.page-store .tile-feature { border-style: solid; border-color: rgba(232, 121, 91, 0.55); }
+.page-store .tile-feature svg { color: var(--aloha-coral); opacity: 0.8; }
+
+/* Gold CTA band: very faint dark print. */
+.page-store .cta { position: relative; overflow: hidden; }
+.page-store .cta::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: rgba(11, 11, 11, 0.045);
+  -webkit-mask-size: 240px 240px; mask-size: 240px 240px;
+}
+.page-store .cta .section-inner { position: relative; }
+
+@media (max-width: 720px) {
+  .page-store .page-hero::after { background: linear-gradient(to left, rgba(254, 209, 5, 0.12), rgba(254, 209, 5, 0.04) 60%, transparent 90%); -webkit-mask-size: 200px 200px; mask-size: 200px 200px; }
+  .page-store .aloha-wrap { height: 26px; }
+  .page-store .aloha-band { -webkit-mask-size: 96px 96px; mask-size: 96px 96px; }
+}
