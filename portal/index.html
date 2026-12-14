@@ -226,6 +226,49 @@
     table.data tfoot td { font-weight: 600; border-top: 1px solid var(--gold-line); }
     .hint { font-size: 0.78rem; color: var(--muted); }
 
+    /* Photo attachments */
+    .attach-btn { gap: 8px; }
+    .attach-btn svg { width: 16px; height: 16px; flex: none; }
+    .previews { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .previews:empty { display: none; }
+    .pv {
+      position: relative; width: 92px; height: 92px;
+      border: 1px solid var(--gold-line); background: var(--charcoal); overflow: hidden;
+    }
+    .pv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pv .fname { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 6px; font-size: 0.66rem; color: var(--cream-muted); text-align: center; word-break: break-all; }
+    .pv .rm {
+      position: absolute; top: 4px; right: 4px; width: 26px; height: 26px;
+      border: 1px solid var(--gold); background: rgba(11, 11, 11, 0.85); color: var(--gold);
+      font-size: 1rem; line-height: 1; display: flex; align-items: center; justify-content: center;
+    }
+    .pv .rm:hover { background: var(--gold); color: var(--black); }
+    .pv .prog { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--gold); width: 0; transition: width 0.2s linear; }
+    .pv.done .prog { width: 100% !important; }
+    .pv.err { border-color: #ff8a7a; }
+    .pv.err .prog { background: #ff8a7a; width: 100% !important; }
+    .composer.dragover { outline: 2px dashed var(--gold); outline-offset: 6px; }
+    .msg .photos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .msg .photos:first-child { margin-top: 0; }
+    .msg .photo {
+      width: 120px; height: 120px; padding: 0; border: 1px solid rgba(11, 11, 11, 0.25);
+      background: rgba(11, 11, 11, 0.12); overflow: hidden; display: block;
+    }
+    .msg.bot .photo { border-color: var(--gold-line); background: var(--black); }
+    .msg .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .msg .photo span { font-size: 0.66rem; padding: 4px; display: block; }
+    .lightbox {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.95);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px;
+    }
+    .lightbox img { max-width: 100%; max-height: calc(100vh - 110px); object-fit: contain; border: 1px solid var(--gold-line); }
+    .lightbox .row { margin-top: 0; justify-content: center; }
+    @media (max-width: 560px) {
+      .msg { max-width: 92%; }
+      .msg .photo { width: 96px; height: 96px; }
+      .pv { width: 76px; height: 76px; }
+    }
+
     footer {
       border-top: 1px solid var(--gold-line);
       padding: 24px 20px 32px;
@@ -308,10 +351,16 @@
         </div>
         <form class="composer" id="send-form">
           <label for="body">Your message</label>
-          <textarea id="body" name="body" maxlength="4000" required placeholder="e.g. Change the hero tagline to…"></textarea>
+          <textarea id="body" name="body" maxlength="4000" placeholder="e.g. Change the hero tagline to…"></textarea>
+          <input type="file" id="photo-input" accept="image/*" multiple hidden>
+          <div class="previews" id="previews" aria-label="Photos to send"></div>
           <div class="row">
             <button class="btn btn-solid" id="send-btn" type="submit">Send</button>
-            <span class="hint">Ctrl/⌘ + Enter to send</span>
+            <button class="btn attach-btn" id="attach-btn" type="button" aria-label="Attach photos">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              Photos
+            </button>
+            <span class="hint">Up to 10 photos, 20 MB each · Ctrl/⌘ + Enter to send</span>
           </div>
           <p class="status" id="send-status" role="status" aria-live="polite"></p>
         </form>
@@ -418,6 +467,14 @@
     <a href="/">← Back to jacksonforliberty.com</a>
   </footer>
 
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Photo">
+    <img id="lightbox-img" alt="">
+    <div class="row">
+      <a class="btn btn-small" id="lightbox-open" href="#" target="_blank" rel="noopener">Open original</a>
+      <button class="btn btn-small btn-solid" id="lightbox-close" type="button">Close</button>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script>
     (function () {
@@ -455,6 +512,170 @@
         } catch (e) { return ""; }
       }
 
+      // ——— Photo attachments (private bucket; viewed through short-lived signed URLs) ———
+      const BUCKET = "portal-photos";
+      const MAX_PHOTOS = 10;
+      const MAX_BYTES = 20 * 1024 * 1024;
+      const signed = new Map(); // path -> { url, exp }
+      const pendingSign = new Set();
+
+      async function signPaths(paths) {
+        const now = Date.now();
+        const need = paths.filter((p) => !pendingSign.has(p) && !(signed.get(p) && signed.get(p).exp > now + 60000));
+        if (!need.length) return;
+        need.forEach((p) => pendingSign.add(p));
+        const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(need, 3600);
+        need.forEach((p) => pendingSign.delete(p));
+        if (error || !data) return;
+        for (const d of data) if (d.signedUrl && d.path) signed.set(d.path, { url: d.signedUrl, exp: now + 3600 * 1000 });
+        document.querySelectorAll(".msg .photo[data-path]").forEach((btn) => {
+          const s = signed.get(btn.dataset.path);
+          const img = btn.querySelector("img");
+          if (s && img && !img.src) img.src = s.url;
+        });
+      }
+
+      function renderPhotos(paths) {
+        const wrap = document.createElement("div");
+        wrap.className = "photos";
+        for (const p of paths) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "photo";
+          btn.dataset.path = p;
+          btn.setAttribute("aria-label", "Open photo full size");
+          const img = document.createElement("img");
+          img.alt = "Attached photo";
+          img.loading = "lazy";
+          const s = signed.get(p);
+          if (s) img.src = s.url;
+          img.addEventListener("error", () => {
+            if (!img.src) return;
+            img.remove();
+            const t = document.createElement("span");
+            t.textContent = "Photo (tap to open)";
+            btn.appendChild(t);
+          });
+          btn.appendChild(img);
+          btn.addEventListener("click", () => openPhoto(p));
+          wrap.appendChild(btn);
+        }
+        signPaths(paths);
+        return wrap;
+      }
+
+      async function openPhoto(path) {
+        await signPaths([path]);
+        const s = signed.get(path);
+        if (!s) { setStatus($("send-status"), "Couldn't open that photo. Try refreshing.", "error"); return; }
+        $("lightbox-img").src = s.url;
+        $("lightbox-open").href = s.url;
+        $("lightbox").hidden = false;
+        $("lightbox-close").focus();
+      }
+      function closePhoto() { $("lightbox").hidden = true; $("lightbox-img").removeAttribute("src"); }
+      $("lightbox-close").addEventListener("click", closePhoto);
+      $("lightbox").addEventListener("click", (e) => { if (e.target.id === "lightbox") closePhoto(); });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("lightbox").hidden) closePhoto(); });
+
+      // Pending photos in the composer.
+      let pending = []; // { id, file, url, el, path }
+      function extFor(file) {
+        const fromName = (file.name.split(".").pop() || "").toLowerCase();
+        if (/^(jpe?g|png|webp|gif|heic|heif)$/.test(fromName)) return fromName === "jpeg" ? "jpg" : fromName;
+        const fromType = (file.type.split("/")[1] || "jpg").toLowerCase();
+        return fromType === "jpeg" ? "jpg" : fromType;
+      }
+      function addFiles(files) {
+        const status = $("send-status");
+        let skipped = 0;
+        for (const file of Array.from(files || [])) {
+          if (!/^image\//.test(file.type) && !/\.(heic|heif)$/i.test(file.name)) { skipped++; continue; }
+          if (file.size > MAX_BYTES) { setStatus(status, file.name + " is over 20 MB.", "error"); continue; }
+          if (pending.length >= MAX_PHOTOS) { setStatus(status, "Up to " + MAX_PHOTOS + " photos per message.", "error"); break; }
+          const item = { id: crypto.randomUUID(), file, url: URL.createObjectURL(file), path: null };
+          const el = document.createElement("div");
+          el.className = "pv";
+          const img = document.createElement("img");
+          img.alt = file.name;
+          img.src = item.url;
+          img.addEventListener("error", () => {
+            img.remove();
+            const n = document.createElement("span");
+            n.className = "fname";
+            n.textContent = file.name;
+            el.prepend(n);
+          });
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "rm";
+          rm.setAttribute("aria-label", "Remove " + file.name);
+          rm.textContent = "×";
+          rm.addEventListener("click", () => removePending(item.id));
+          const prog = document.createElement("div");
+          prog.className = "prog";
+          el.append(img, rm, prog);
+          item.el = el;
+          pending.push(item);
+          $("previews").appendChild(el);
+        }
+        if (skipped) setStatus(status, "Only image files can be attached.", "error");
+      }
+      function removePending(id) {
+        const i = pending.findIndex((p) => p.id === id);
+        if (i < 0) return;
+        const [it] = pending.splice(i, 1);
+        URL.revokeObjectURL(it.url);
+        it.el.remove();
+        if (it.path) sb.storage.from(BUCKET).remove([it.path]); // clean up an already-uploaded file
+      }
+      function clearPending() {
+        for (const it of pending) { URL.revokeObjectURL(it.url); it.el.remove(); }
+        pending = [];
+      }
+
+      // Upload with progress (XHR to the Storage REST API using the signed-in user's own token).
+      function uploadOne(item, session) {
+        return new Promise((resolve, reject) => {
+          const d = new Date();
+          const day = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+          const path = "chat/" + session.user.id + "/" + day + "/" + item.id + "." + extFor(item.file);
+          item.el.classList.remove("err");
+          const xhr = new XMLHttpRequest();
+          xhr.open("POST", SUPABASE_URL + "/storage/v1/object/" + BUCKET + "/" + path);
+          xhr.setRequestHeader("Authorization", "Bearer " + session.access_token);
+          xhr.setRequestHeader("apikey", SUPABASE_ANON_KEY);
+          xhr.setRequestHeader("x-upsert", "false");
+          xhr.setRequestHeader("Content-Type", item.file.type || "image/" + extFor(item.file));
+          const bar = item.el.querySelector(".prog");
+          xhr.upload.onprogress = (e) => { if (e.lengthComputable) bar.style.width = Math.round((e.loaded / e.total) * 100) + "%"; };
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) { item.path = path; item.el.classList.add("done"); resolve(path); }
+            else {
+              item.el.classList.add("err");
+              let msg = "upload failed (" + xhr.status + ")";
+              try { const j = JSON.parse(xhr.responseText); msg = j.message || j.error || msg; } catch (e) {}
+              reject(new Error(item.file.name + ": " + msg));
+            }
+          };
+          xhr.onerror = () => { item.el.classList.add("err"); reject(new Error(item.file.name + ": network error")); };
+          xhr.send(item.file);
+        });
+      }
+
+      $("attach-btn").addEventListener("click", () => $("photo-input").click());
+      $("photo-input").addEventListener("change", (e) => { addFiles(e.target.files); e.target.value = ""; });
+      $("body").addEventListener("paste", (e) => {
+        const files = Array.from((e.clipboardData && e.clipboardData.files) || []).filter((f) => /^image\//.test(f.type));
+        if (files.length) { e.preventDefault(); addFiles(files); }
+      });
+      const composer = $("send-form");
+      ["dragenter", "dragover"].forEach((t) => composer.addEventListener(t, (e) => {
+        if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) { e.preventDefault(); composer.classList.add("dragover"); }
+      }));
+      ["dragleave", "drop"].forEach((t) => composer.addEventListener(t, () => composer.classList.remove("dragover")));
+      composer.addEventListener("drop", (e) => { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
+
       function renderAll() {
         const thread = $("thread");
         const rows = Array.from(seen.values()).sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -473,10 +694,16 @@
           const meta = document.createElement("div");
           meta.className = "meta";
           meta.textContent = (m.author === "brandon" ? "You" : "Assistant") + " · " + fmtTime(m.created_at);
-          const body = document.createElement("div");
-          body.className = "body";
-          body.textContent = m.body;
-          div.append(meta, body);
+          div.appendChild(meta);
+          const atts = Array.isArray(m.attachments) ? m.attachments : [];
+          const isPlaceholder = atts.length && /^\(\d* ?photos? attached\)$/.test(m.body || "");
+          if (atts.length) div.appendChild(renderPhotos(atts));
+          if (!isPlaceholder) {
+            const body = document.createElement("div");
+            body.className = "body";
+            body.textContent = m.body;
+            div.appendChild(body);
+          }
           thread.appendChild(div);
         }
         if (nearBottom || thread.dataset.first !== "done") {
@@ -489,7 +716,7 @@
         let changed = false;
         for (const r of rows || []) {
           const prev = seen.get(r.id);
-          if (!prev || prev.body !== r.body) { seen.set(r.id, r); changed = true; }
+          if (!prev || prev.body !== r.body || (prev.attachments || []).length !== (r.attachments || []).length) { seen.set(r.id, r); changed = true; }
         }
         if (changed) renderAll();
       }
@@ -497,7 +724,7 @@
       async function loadMessages() {
         const { data, error } = await sb
           .from("portal_messages")
-          .select("id, created_at, author, body")
+          .select("id, created_at, author, body, attachments")
           .order("created_at", { ascending: true })
           .limit(500);
         if (error) {
@@ -1037,23 +1264,42 @@
       $("send-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const ta = $("body");
-        const body = ta.value.trim();
+        const text = ta.value.trim();
         const status = $("send-status");
-        if (!body) return;
+        if (!text && !pending.length) { setStatus(status, "Write a message or attach a photo.", "error"); ta.focus(); return; }
         const btn = $("send-btn");
-        btn.disabled = true;
+        const attachBtn = $("attach-btn");
+        btn.disabled = true; attachBtn.disabled = true;
+        const done = () => { btn.disabled = false; attachBtn.disabled = false; };
+        // 1) Upload photos first, then 2) insert the message row (so the assistant sees the photos when it's notified).
+        if (pending.length) {
+          const { data: sess } = await sb.auth.getSession();
+          if (!sess.session) { done(); setStatus(status, "Your session expired. Sign in again.", "error"); return; }
+          const todo = pending.filter((p) => !p.path);
+          setStatus(status, "Uploading " + pending.length + " photo" + (pending.length > 1 ? "s" : "") + "…");
+          const results = await Promise.allSettled(todo.map((it) => uploadOne(it, sess.session)));
+          const failed = results.filter((r) => r.status === "rejected");
+          if (failed.length) {
+            done();
+            setStatus(status, "Couldn't upload " + failed.map((f) => f.reason.message).join("; ") + ". Remove it or press Send to retry.", "error");
+            return;
+          }
+        }
+        const attachments = pending.map((p) => p.path);
+        const body = text || (attachments.length === 1 ? "(photo attached)" : "(" + attachments.length + " photos attached)");
         setStatus(status, "Sending…");
         const { data, error } = await sb
           .from("portal_messages")
-          .insert({ author: "brandon", body })
-          .select("id, created_at, author, body")
+          .insert({ author: "brandon", body, attachments })
+          .select("id, created_at, author, body, attachments")
           .single();
-        btn.disabled = false;
+        done();
         if (error) {
           setStatus(status, "Couldn't send: " + error.message, "error");
           return;
         }
         ta.value = "";
+        clearPending();
         setStatus(status, "Sent. The assistant will reply here.", "ok");
         addRows([data]);
       });
