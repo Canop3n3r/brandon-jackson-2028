@@ -1277,13 +1277,25 @@
       // Copy of each signup for the campaign portal. Public anon key: insert-only, enforced by Row Level Security.
       const SIGNUPS_URL = "https://jhduhnrtvbvfsgdfpymx.supabase.co/rest/v1/signups";
       const SIGNUPS_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpoZHVobnJ0dmJ2ZnNnZGZweW14Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzNzk2MzMsImV4cCI6MjEwOTk1NTYzM30.9_bJCijaAZpgdmcLJXwB1N3jgiJ5XSQuRiOKyapgW08";
-      // Anonymous visit counter for the campaign portal's Visits tab: one row per page load.
+      // Anonymous visit counter for the campaign portal's Visits tab: one row per browsing session (not per page).
       // No cookies, no IP or personal data: just the path, the referring site's host, and a random id kept in this browser.
       // The database adds an approximate country/US state server-side (see supabase/visits_by_state.sql); the IP is never stored.
       (function logVisit() {
         try {
           if (!/(^|\.)jacksonforliberty\.com$/i.test(location.hostname)) return;  // live site only
           if (navigator.webdriver || /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|bingpreview/i.test(navigator.userAgent || "")) return;
+          // Count a visit once per browsing session, not on every page: moving between pages
+          // (or back to the home page) in the same session doesn't log again. A session ends when
+          // the tab is closed or after 30 minutes with no page views (stored only in this browser).
+          var now = Date.now(), SESSION_MS = 30 * 60 * 1000, seen = false;
+          try {
+            var last = parseInt(localStorage.getItem("jfl_last_seen") || "", 10);
+            if (last && now - last >= 0 && now - last < SESSION_MS) seen = true;
+            else if (!last && sessionStorage.getItem("jfl_visit_logged") === "1") seen = true;
+          } catch (e) { /* storage blocked: fall back to logging this page */ }
+          try { localStorage.setItem("jfl_last_seen", String(now)); } catch (e) {}
+          if (seen) return;
+          try { sessionStorage.setItem("jfl_visit_logged", "1"); } catch (e) {}
           var vid = null;
           try {
             vid = localStorage.getItem("jfl_vid");
