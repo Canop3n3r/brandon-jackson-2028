@@ -27,6 +27,8 @@ Before this is treated as an official campaign site, replace these:
 
 **Visits = sessions.** The public pages log a visit only on the first page of a browsing session (a `sessionStorage` flag plus a 30-minute last-activity time in `localStorage`; no cookies, no IP), so moving between pages or back home doesn't add visits. The portal functions also count sessions rather than rows (page loads from the same anonymous `visitor_id` with gaps of 30 minutes or less are one visit), which recounts the history logged before this change without deleting anything. See `supabase/visits_sessions.sql`.
 
+**Discord.** Brandon can also reach the assistant from his private Discord server with `/ask message:<text>` (plus up to three photos). A Supabase Edge Function (`discord-interactions`) verifies Discord's signature, checks the server against `public.discord_allowed_guilds`, and saves the message to `public.portal_messages` with `source = 'discord'`, which fires the same webhook as a portal message. The portal labels these "via Discord". Replies go back to the Discord channel with `supabase/discord/post_reply.py`. Details: `supabase/discord/README.md`.
+
 ## Search and link previews
 
 `index.html` sets Open Graph / Twitter card tags and schema.org JSON-LD pointing at `assets/og-image.png` (1200x630, built from the homepage's gold star seal, `assets/seal.svg`). Favicons and the apple-touch icon are generated from the same seal.

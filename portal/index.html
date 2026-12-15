@@ -693,7 +693,8 @@
           div.className = "msg " + (m.author === "brandon" ? "brandon" : "bot");
           const meta = document.createElement("div");
           meta.className = "meta";
-          meta.textContent = (m.author === "brandon" ? "You" : "Assistant") + " · " + fmtTime(m.created_at);
+          meta.textContent = (m.author === "brandon" ? "You" : "Assistant") +
+            (m.source === "discord" ? " via Discord" : "") + " · " + fmtTime(m.created_at);
           div.appendChild(meta);
           const atts = Array.isArray(m.attachments) ? m.attachments : [];
           const isPlaceholder = atts.length && /^\(\d* ?photos? attached\)$/.test(m.body || "");
@@ -716,7 +717,7 @@
         let changed = false;
         for (const r of rows || []) {
           const prev = seen.get(r.id);
-          if (!prev || prev.body !== r.body || (prev.attachments || []).length !== (r.attachments || []).length) { seen.set(r.id, r); changed = true; }
+          if (!prev || prev.body !== r.body || (prev.attachments || []).length !== (r.attachments || []).length || prev.source !== r.source) { seen.set(r.id, r); changed = true; }
         }
         if (changed) renderAll();
       }
@@ -724,7 +725,7 @@
       async function loadMessages() {
         const { data, error } = await sb
           .from("portal_messages")
-          .select("id, created_at, author, body, attachments")
+          .select("id, created_at, author, body, attachments, source")
           .order("created_at", { ascending: true })
           .limit(500);
         if (error) {
@@ -1291,7 +1292,7 @@
         const { data, error } = await sb
           .from("portal_messages")
           .insert({ author: "brandon", body, attachments })
-          .select("id, created_at, author, body, attachments")
+          .select("id, created_at, author, body, attachments, source")
           .single();
         done();
         if (error) {
