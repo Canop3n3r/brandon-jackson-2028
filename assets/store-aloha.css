@@ -1,121 +1,228 @@
-/* Store page only (/store/): a colorful aloha-shirt theme layered on top of pages.css.
-   Two local SVGs: assets/aloha-print-color.svg (full-color hibiscus / palm / plumeria print)
-   and assets/aloha-print.svg (one-color version, used as a CSS mask for tinted print).
-   Text always sits on dark or gold panels, so it stays as readable as the rest of the site.
-   Nothing here is loaded by any other page. */
+/* Store page only (/store/): neon-night "synthwave" aloha theme layered on top of pages.css.
+   Deep indigo night, hot-pink / magenta neon glow, cyan + blue accents, and the aloha print
+   recolored neon (assets/aloha-print-neon.svg; assets/aloha-print.svg is the one-color mask).
+   Body text always sits on near-black indigo so it stays readable (WCAG AA or better).
+   Nothing here is loaded by any other page; every rule is scoped to body.page-store. */
 .page-store {
-  --aloha-coral: #FF7A5C;
-  --aloha-pink: #F2577A;
-  --aloha-teal: #22B8A7;
-  --aloha-green: #4CB963;
-  --aloha-sky: #3FA7E0;
+  --night: #0B0A1A;
+  --night-2: #14132B;
+  --night-3: #1B1838;
+  --haze: #5B1A6B;
+  --haze-2: #7A2A8A;
+  --neon-pink: #FF2BD6;
+  --neon-magenta: #E040FB;
+  --neon-hot: #F060A0;
+  --neon-cyan: #22D3EE;
+  --neon-blue: #4D86FF;
+  --neon-text: #FFE6FA;
+  --neon-soft: #FF8AE6;      /* readable pink for small text on night */
+  --body-on-night: #D6CFE6;  /* ~12:1 on --night */
   --aloha-print: url("/assets/aloha-print.svg");
-  --aloha-color: url("/assets/aloha-print-color.svg");
+  --aloha-neon: url("/assets/aloha-print-neon.svg");
+  background: var(--night);
 }
+.page-store .nav { background: rgba(11, 10, 26, 0.82); border-bottom-color: rgba(255, 43, 214, 0.38); box-shadow: 0 1px 18px rgba(255, 43, 214, 0.12); }
 
-/* Hero: warm sunset glow plus the full-color print along the right side, fading out
-   before it reaches the headline. */
+/* ---------- Hero: night street glow, perspective grid, neon print, neon headline ---------- */
 .page-store .page-hero {
   border-bottom: 0;
   background:
-    radial-gradient(ellipse 55% 70% at 100% 0%, rgba(255, 122, 92, 0.22), transparent 70%),
-    radial-gradient(ellipse 45% 60% at 85% 100%, rgba(34, 184, 167, 0.20), transparent 70%),
-    var(--black);
+    radial-gradient(ellipse 50% 65% at 92% 8%, rgba(224, 64, 251, 0.30), transparent 70%),
+    radial-gradient(ellipse 40% 55% at 6% 20%, rgba(42, 107, 255, 0.16), transparent 70%),
+    radial-gradient(ellipse 90% 45% at 50% 108%, rgba(255, 43, 214, 0.42), rgba(122, 42, 138, 0.25) 45%, transparent 75%),
+    linear-gradient(180deg, var(--night) 0%, var(--night-2) 55%, #2A0F3D 100%);
 }
+/* Retro perspective grid on the "street" at the bottom of the hero. */
+.page-store .page-hero::before {
+  inset: auto -30% -2px -30%; height: 50%; opacity: 0.8;
+  background-image:
+    linear-gradient(rgba(255, 43, 214, 0.9) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.75) 2px, transparent 2px);
+  background-size: 64px 34px, 64px 34px;
+  background-position: center top;
+  transform: perspective(360px) rotateX(62deg); transform-origin: 50% 100%;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0.6) 45%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0.6) 45%, transparent 100%);
+}
+/* Neon aloha print along the right side, fading out before it reaches the headline. */
 .page-store .page-hero::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background-image: var(--aloha-color); background-repeat: repeat;
+  background-image: var(--aloha-neon); background-repeat: repeat;
   background-size: 250px 250px; background-position: right -40px top 30px;
-  opacity: 0.85;
-  -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,0.75) 22%, rgba(0,0,0,0.18) 46%, transparent 62%);
-  mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,0.75) 22%, rgba(0,0,0,0.18) 46%, transparent 62%);
+  opacity: 0.75;
+  filter: drop-shadow(0 0 6px rgba(255, 43, 214, 0.55));
+  -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,0.7) 20%, rgba(0,0,0,0.15) 42%, transparent 58%);
+  mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,0.7) 20%, rgba(0,0,0,0.15) 42%, transparent 58%);
 }
-.page-store .page-hero h1 { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
-.page-store .page-sub { color: var(--aloha-coral); }
+.page-store .page-hero-inner { z-index: 1; }
+.page-store .eyebrow { color: var(--neon-soft); text-shadow: 0 0 10px rgba(255, 43, 214, 0.6); }
+.page-store .eyebrow.has-flower::before { width: 20px; background: var(--neon-pink); box-shadow: 0 0 6px var(--neon-pink); }
+.page-store .eyebrow-flower { display: inline-block; width: 20px; height: 20px; color: var(--neon-pink); filter: drop-shadow(0 0 5px var(--neon-pink)); }
+.page-store .eyebrow-flower circle { fill: var(--night); }
+.page-store .page-hero h1 {
+  color: var(--neon-text);
+  text-shadow:
+    0 0 4px #fff,
+    0 0 12px var(--neon-pink),
+    0 0 28px var(--neon-pink),
+    0 0 52px var(--neon-magenta),
+    0 0 90px rgba(224, 64, 251, 0.6);
+  animation: neon-flicker 7s linear infinite;
+}
+.page-store .page-sub { color: var(--neon-cyan); text-shadow: 0 0 10px rgba(34, 211, 238, 0.75), 0 0 26px rgba(34, 211, 238, 0.35); }
+.page-store .page-lede { color: var(--body-on-night); text-shadow: 0 1px 10px rgba(11, 10, 26, 0.9); }
+.page-store .soon-badge {
+  border-color: var(--neon-cyan); background: rgba(34, 211, 238, 0.10); color: #9AF0FF;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.45), inset 0 0 10px rgba(34, 211, 238, 0.25);
+  text-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+}
+.page-store .soon-dot { background: var(--neon-pink); box-shadow: 0 0 8px var(--neon-pink), 0 0 14px var(--neon-pink); }
 
-/* "Coming soon" badge picks up the tropical colors. */
-.page-store .soon-badge { border-color: var(--aloha-teal); background: rgba(34, 184, 167, 0.14); color: #7FE3D6; }
-.page-store .soon-dot { background: var(--aloha-coral); }
+/* Vertical neon-sign accents (decorative, aria-hidden), like signs on a night street. */
+.page-store .neon-signs { position: absolute; top: -8px; right: 0; display: flex; gap: 22px; align-items: flex-start; pointer-events: none; }
+.page-store .neon-sign {
+  writing-mode: vertical-rl; text-orientation: upright;
+  font-family: "Bebas Neue", sans-serif; font-size: 1.7rem; letter-spacing: 0.02em; line-height: 1;
+  padding: 14px 8px; border: 2px solid currentColor; border-radius: 6px;
+  background: rgba(11, 10, 26, 0.55);
+  box-shadow: 0 0 10px currentColor, inset 0 0 10px currentColor;
+  text-shadow: 0 0 6px currentColor, 0 0 16px currentColor;
+}
+.page-store .neon-sign-pink { color: #FF5FDF; }
+.page-store .neon-sign-cyan { color: var(--neon-cyan); margin-top: 64px; font-size: 1.4rem; }
+.page-store .neon-sign-violet { color: #C77DFF; margin-top: 18px; font-size: 1.25rem; }
 
-/* Hibiscus mark in the eyebrow instead of the plain rule. */
-.page-store .eyebrow-flower { display: inline-block; width: 20px; height: 20px; color: var(--aloha-coral); }
-.page-store .eyebrow.has-flower::before { width: 20px; }
-
-/* Print band under the hero, like a shirt hem: full color on a deep teal ground,
-   edged with a coral / gold / teal stripe. */
+/* ---------- Print band under the hero: neon print on indigo, glowing hem stripes ---------- */
 .page-store .aloha-wrap {
   position: relative; height: 64px; overflow: hidden;
-  background: #0F3A37;
-  border-top: 4px solid transparent; border-bottom: 4px solid transparent;
-  border-image: linear-gradient(90deg, var(--aloha-coral), var(--gold) 33%, var(--aloha-teal) 66%, var(--aloha-pink)) 1;
+  background: linear-gradient(90deg, #160B2E, var(--night-2) 50%, #0B1630);
+  border-top: 3px solid transparent; border-bottom: 3px solid transparent;
+  border-image: linear-gradient(90deg, var(--neon-pink), var(--neon-magenta) 35%, var(--neon-cyan) 70%, var(--neon-blue)) 1;
+  box-shadow: 0 0 22px rgba(255, 43, 214, 0.45), 0 0 44px rgba(34, 211, 238, 0.15);
 }
 .page-store .aloha-band {
   position: absolute; inset: 0;
-  background-image: var(--aloha-color); background-repeat: repeat-x;
+  background-image: var(--aloha-neon); background-repeat: repeat-x;
   background-size: 130px 130px; background-position: 0 -30px;
+  filter: drop-shadow(0 0 4px rgba(255, 43, 214, 0.7));
 }
 
-/* Section kicker in coral on this page. */
-.page-store .section .section-kicker { color: var(--aloha-coral); }
+/* ---------- Sneak-peek section ---------- */
+.page-store .section {
+  background:
+    radial-gradient(ellipse 60% 40% at 0% 0%, rgba(91, 26, 107, 0.35), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 100% 100%, rgba(42, 107, 255, 0.12), transparent 70%),
+    var(--night);
+}
+.page-store .section .section-kicker { color: var(--neon-cyan); text-shadow: 0 0 8px rgba(34, 211, 238, 0.6); }
+.page-store .section h2 { color: var(--neon-text); text-shadow: 0 0 10px rgba(255, 43, 214, 0.65), 0 0 26px rgba(224, 64, 251, 0.35); }
+.page-store .section .lede { color: var(--body-on-night); }
+.page-store .tile-note { color: #A79FC0; }
 
-/* Product tiles: each gets its own tropical accent (top stripe, icon, tag, hover border)
-   and a soft corner of tinted print. */
-.page-store .tile { --accent: var(--gold); background: var(--ink); border-color: rgba(255, 255, 255, 0.10); border-top: 4px solid var(--accent); overflow: hidden; transition: border-color 0.25s var(--ease), transform 0.25s var(--ease); }
+/* Product tiles: dark cards with glowing neon borders (pink / cyan / magenta / blue). */
+.page-store .tile {
+  --accent: var(--neon-pink);
+  --accent-glow: color-mix(in srgb, var(--accent) 45%, transparent);
+  --accent-faint: color-mix(in srgb, var(--accent) 16%, transparent);
+  background: linear-gradient(180deg, var(--night-3), var(--night) 100%);
+  border: 1.5px solid var(--accent); border-radius: 10px;
+  box-shadow: 0 0 14px var(--accent-glow), inset 0 0 18px var(--accent-faint);
+  overflow: hidden; color: var(--body-on-night);
+  transition: box-shadow 0.25s var(--ease), transform 0.25s var(--ease);
+}
 .page-store .tile::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(circle at 100% 100%, var(--accent), transparent 70%);
-  opacity: 0.28;
+  opacity: 0.30;
   -webkit-mask-image: var(--aloha-print); mask-image: var(--aloha-print);
   -webkit-mask-repeat: repeat; mask-repeat: repeat;
   -webkit-mask-size: 170px 170px; mask-size: 170px 170px;
 }
 .page-store .tile::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 120%, var(--accent), transparent 65%);
-  opacity: 0.12;
+  background: radial-gradient(ellipse at 50% 120%, var(--accent), transparent 62%);
+  opacity: 0.16;
 }
 .page-store .tile > * { position: relative; z-index: 1; }
-.page-store .tile-tag { position: absolute; background: var(--accent); color: var(--black); }
-.page-store .tile svg { color: var(--accent); opacity: 0.95; transition: transform 0.25s var(--ease); }
-.page-store .tile:hover { border-color: var(--accent); transform: translateY(-2px); }
+.page-store .tile-tag { position: absolute; background: var(--accent); color: var(--night); border-radius: 3px; box-shadow: 0 0 10px var(--accent-glow); }
+.page-store .tile svg { color: var(--accent); opacity: 1; filter: drop-shadow(0 0 5px var(--accent)); transition: transform 0.25s var(--ease); }
+.page-store .tile-name { color: var(--neon-text); text-shadow: 0 0 10px var(--accent-glow); }
+.page-store .tile-label { color: var(--body-on-night); }
+.page-store .tile:hover { transform: translateY(-2px); box-shadow: 0 0 24px var(--accent-glow), 0 0 48px var(--accent-faint), inset 0 0 22px var(--accent-faint); }
 .page-store .tile:hover svg { transform: scale(1.08); }
-.page-store .tile-coral { --accent: var(--aloha-coral); }
-.page-store .tile-teal  { --accent: var(--aloha-teal); }
-.page-store .tile-gold  { --accent: var(--gold); }
-.page-store .tile-green { --accent: var(--aloha-green); }
-.page-store .tile-pink  { --accent: var(--aloha-pink); }
-.page-store .tile-sky   { --accent: var(--aloha-sky); }
+.page-store .tile-coral { --accent: var(--neon-pink); }
+.page-store .tile-teal  { --accent: var(--neon-cyan); }
+.page-store .tile-gold  { --accent: var(--neon-magenta); }
+.page-store .tile-green { --accent: var(--neon-blue); }
+.page-store .tile-pink  { --accent: var(--neon-hot); }
+.page-store .tile-sky   { --accent: var(--neon-cyan); }
 
-/* Featured aloha-shirt tile: the full-color print itself, darkened behind the text. */
-.page-store .tile-feature { border-style: solid; border-color: rgba(255, 122, 92, 0.6); border-top-color: var(--accent); }
+/* Featured aloha-shirt tile: the neon print itself, darkened behind the text. */
+.page-store .tile-feature { border-width: 2px; }
 .page-store .tile-feature::before {
-  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(20, 20, 20, 0.9), rgba(20, 20, 20, 0.55) 100%), var(--aloha-color);
+  background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(11, 10, 26, 0.92), rgba(11, 10, 26, 0.55) 100%), var(--aloha-neon);
   background-size: auto, 150px 150px;
   opacity: 1; -webkit-mask-image: none; mask-image: none;
 }
 .page-store .tile-feature::after { display: none; }
-.page-store .tile-feature .tile-label { color: #FFD2C5; }
+.page-store .tile-feature .tile-label { color: #FFC4F1; }
 
-/* Gold CTA band: a strip of the colorful print fading in from the right. */
-.page-store .cta { position: relative; overflow: hidden; }
+/* ---------- "Be first in line": violet-haze night band instead of the gold one ---------- */
+.page-store .cta {
+  position: relative; overflow: hidden; color: var(--neon-text);
+  background:
+    radial-gradient(ellipse 70% 90% at 100% 50%, rgba(255, 43, 214, 0.22), transparent 70%),
+    linear-gradient(120deg, var(--night-2) 0%, #241040 55%, var(--haze) 100%);
+  border-top: 2px solid var(--neon-pink);
+  box-shadow: inset 0 10px 30px -12px rgba(255, 43, 214, 0.55);
+}
 .page-store .cta::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background-image: var(--aloha-color); background-repeat: repeat;
+  background-image: var(--aloha-neon); background-repeat: repeat;
   background-size: 220px 220px; background-position: right -20px center;
-  opacity: 0.55;
+  opacity: 0.6;
   -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,0.5) 18%, transparent 38%);
   mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,0.5) 18%, transparent 38%);
 }
 .page-store .cta .section-inner { position: relative; }
+.page-store .cta .section-kicker { color: var(--neon-cyan); opacity: 1; text-shadow: 0 0 8px rgba(34, 211, 238, 0.6); }
+.page-store .cta h2 { color: var(--neon-text); text-shadow: 0 0 6px #fff, 0 0 16px var(--neon-pink), 0 0 36px var(--neon-magenta); }
+.page-store .cta .lede { color: var(--body-on-night); }
+.page-store .cta a:not(.btn) { color: var(--neon-soft); }
+.page-store .cta .btn-invert { background: var(--neon-pink); border-color: var(--neon-pink); color: var(--night); box-shadow: 0 0 16px rgba(255, 43, 214, 0.6); }
+.page-store .cta .btn-invert:hover { background: transparent; color: var(--neon-soft); border-color: var(--neon-pink); }
+.page-store .cta .btn-ghost-dark { color: var(--neon-cyan); border-color: var(--neon-cyan); box-shadow: 0 0 12px rgba(34, 211, 238, 0.35); }
+.page-store .cta .btn-ghost-dark:hover { background: var(--neon-cyan); color: var(--night); }
+.page-store .cta .btn:focus-visible { outline-color: var(--neon-cyan); }
 
+/* Shared footer stays as-is; just a neon hairline above it on this page. */
+.page-store .footer { border-top-color: rgba(255, 43, 214, 0.4); }
+
+@keyframes neon-flicker {
+  0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+  20%, 24%, 55% { opacity: 0.82; }
+}
+
+@media (max-width: 1100px) {
+  .page-store .neon-signs { opacity: 0.55; }
+}
+@media (max-width: 900px) {
+  .page-store .neon-signs { display: none; }
+}
 @media (max-width: 720px) {
+  .page-store .page-hero::before { height: 36%; background-size: 44px 26px, 44px 26px; opacity: 0.6; }
   .page-store .page-hero::after {
-    background-size: 190px 190px; opacity: 0.42;
-    -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,0.45) 30%, transparent 70%);
-    mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,0.45) 30%, transparent 70%);
+    background-size: 190px 190px; opacity: 0.38;
+    -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,0.4) 30%, transparent 70%);
+    mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,0.4) 30%, transparent 70%);
   }
+  .page-store .page-hero h1 { text-shadow: 0 0 3px #fff, 0 0 10px var(--neon-pink), 0 0 22px var(--neon-pink), 0 0 40px var(--neon-magenta); }
   .page-store .aloha-wrap { height: 48px; }
   .page-store .aloha-band { background-size: 100px 100px; background-position: 0 -24px; }
   .page-store .cta::before { opacity: 0.35; -webkit-mask-image: linear-gradient(to left, #000 0%, transparent 45%); mask-image: linear-gradient(to left, #000 0%, transparent 45%); }
 }
-@media (prefers-reduced-motion: reduce) { .page-store .tile, .page-store .tile svg { transition: none; } .page-store .tile:hover, .page-store .tile:hover svg { transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .page-store .page-hero h1 { animation: none; }
+  .page-store .tile, .page-store .tile svg { transition: none; }
+  .page-store .tile:hover, .page-store .tile:hover svg { transform: none; }
+}
