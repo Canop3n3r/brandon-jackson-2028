@@ -841,6 +841,9 @@
         top: var(--nav-h);
         left: 0;
         right: 0;
+        max-height: calc(100vh - var(--nav-h));
+        max-height: calc(100dvh - var(--nav-h));
+        overflow-y: auto;
         flex-direction: column;
         align-items: stretch;
         gap: 0;
@@ -1427,20 +1430,15 @@
         v = String(v == null ? "" : v).trim();
         return v.length > max ? v.slice(0, max) : v;
       }
-      function signupDedupeKey(email) {
-        return "jfl_signup_saved:" + String(email || "").trim().toLowerCase();
-      }
-      function wasSignupSaved(submissionId, email) {
+      function wasSignupSaved(submissionId) {
         try {
-          if (sessionStorage.getItem("jfl_signup_id:" + submissionId) === "1") return true;
-          if (sessionStorage.getItem(signupDedupeKey(email)) === "1") return true;
+          return sessionStorage.getItem("jfl_signup_id:" + submissionId) === "1";
         } catch (e) {}
         return false;
       }
-      function markSignupSaved(submissionId, email) {
+      function markSignupSaved(submissionId) {
         try {
           sessionStorage.setItem("jfl_signup_id:" + submissionId, "1");
-          sessionStorage.setItem(signupDedupeKey(email), "1");
         } catch (e) {}
       }
       function saveSignupCopy(payload, submissionId) {
@@ -1454,7 +1452,7 @@
             email_list: payload.email_list === "Yes"
           };
           if (!row.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) return Promise.resolve(false);
-          if (wasSignupSaved(submissionId, row.email)) return Promise.resolve(true);
+          if (wasSignupSaved(submissionId)) return Promise.resolve(true);
           return fetch(SIGNUPS_URL, {
             method: "POST",
             keepalive: true,
@@ -1468,7 +1466,7 @@
           }).then(function (res) {
             // 201 created, or 409/23505-style duplicate from throttle — treat as saved
             if (res.ok || res.status === 409) {
-              markSignupSaved(submissionId, row.email);
+              markSignupSaved(submissionId);
               return true;
             }
             return false;
@@ -1530,6 +1528,8 @@
           };
           if (controller) fetchOpts.signal = controller.signal;
 
+          // Save the portal copy independently of the email result.
+          saveSignupCopy(payload, submissionId);
           fetch(FORM_ENDPOINT, fetchOpts)
             .then(function (res) {
               return res.text().then(function (text) {
@@ -1546,14 +1546,12 @@
               var succeeded = data.success === true || data.success === "true" || pendingActivation ||
                 (result.ok && data.success !== false && data.success !== "false");
               if (!succeeded) throw new Error(data.message || "Submit failed");
-              return saveSignupCopy(payload, submissionId).then(function () {
-                form.classList.add("is-sent");
-                if (success) {
-                  success.classList.add("is-visible");
-                  focusResult(success);
-                }
-                form.reset();
-              });
+              form.classList.add("is-sent");
+              if (success) {
+                success.classList.add("is-visible");
+                focusResult(success);
+              }
+              form.reset();
             })
             .catch(function () {
               clearTimeout(timer);

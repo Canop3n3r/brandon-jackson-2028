@@ -940,12 +940,12 @@
 
       const CHANGE_WORDS = /\b(change|update|add|remove|replace|fix|swap|edit|delete|publish|rename|move)\b/i;
       const LIVE_WORDS = /\b(publish(ed)?|live|deployed)\b/i;
-      // Latest team change request that was, or was answered as, live/published.
+      // Latest team change request that the assistant reported as live/published.
       function undoNoteId(rows) {
         let request = null, id = null;
         for (const m of rows) {
           if (m.author === "brandon") request = CHANGE_WORDS.test(m.body || "") ? m : null;
-          if (request && LIVE_WORDS.test(m.body || "")) id = request.id;
+          else if (request && LIVE_WORDS.test(m.body || "")) id = request.id;
         }
         return id;
       }
@@ -1091,12 +1091,17 @@
         if (changed) renderAll();
       }
 
+      let messagesRequest = 0, messagesApplied = 0;
       async function loadMessages() {
+        const request = ++messagesRequest;
         const { data, error } = await sb
           .from("portal_messages")
           .select("id, created_at, author, body, attachments, source")
           .order("created_at", { ascending: true })
           .limit(500);
+        // A pending poll must not block results on a slow connection.
+        if (request < messagesApplied) return;
+        messagesApplied = request;
         if (error) {
           console.error(error);
           if (!seen.size) $("thread").hidden = true;
@@ -1482,11 +1487,14 @@
       }
       let visitsView = "month";
       let visitsStateRows = [];
+      let visitsStateRequest = 0;
       async function loadVisitsByState() {
+        const request = ++visitsStateRequest;
         const status = $("visits-status");
         setStatus(status, "Loading visits…");
         const month = $("visits-month").value || null;
         const { data, error } = await sb.rpc("portal_visits_by_state", { p_month: month });
+        if (request !== visitsStateRequest) return;
         if (error) {
           console.error(error);
           setStatus(status, "");
