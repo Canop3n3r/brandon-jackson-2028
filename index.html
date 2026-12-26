@@ -71,6 +71,7 @@
       --gold-soft: #F5D54A;
       --gold-dim: rgba(254, 209, 5, 0.14);
       --gold-line: rgba(254, 209, 5, 0.35);
+      --control-border: #8A8576;
       --black: #0B0B0B;
       --charcoal: #141414;
       --ink: #1C1C1C;
@@ -82,11 +83,12 @@
       --nav-h: 72px;
       --max: 1160px;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      color-scheme: dark;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; color-scheme: dark; }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -103,13 +105,14 @@
       color: var(--cream);
       line-height: 1.6;
       font-weight: 400;
+      font-size: 16px;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
     img, svg { display: block; max-width: 100%; }
-    a { color: var(--gold); text-decoration: none; }
-    a:hover { text-decoration: underline; text-underline-offset: 3px; }
+    a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
     button, input, select, textarea { font: inherit; color: inherit; }
     button { cursor: pointer; }
 
@@ -149,12 +152,15 @@
     }
 
     .wordmark {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 10px;
       color: var(--cream);
       text-decoration: none;
       letter-spacing: 0.12em;
+      min-height: 44px;
+      padding: 8px 4px;
+      margin: -8px -4px;
     }
     .wordmark:hover { text-decoration: none; color: var(--gold); }
     .wordmark-mark {
@@ -184,11 +190,22 @@
       text-decoration: none;
     }
     .nav-links a:hover { color: var(--gold); }
+    .nav-links a[aria-current="page"] {
+      color: var(--gold);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 2px;
+    }
+    .nav-links a.btn-solid,
+    .nav-links a.btn-solid:hover {
+      color: #0B0B0B;
+      text-decoration: none;
+    }
     .nav-soon {
       display: inline-block;
       margin-left: 6px;
-      padding: 2px 5px 1px;
-      font-size: 0.56rem;
+      padding: 2px 6px 2px;
+      font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.12em;
       line-height: 1.2;
@@ -206,9 +223,9 @@
     @media (min-width: 721px) and (max-width: 860px) {
       .nav-inner { gap: 12px; }
       .nav-links { gap: 12px; }
-      .nav-links a { font-size: 0.66rem; letter-spacing: 0.05em; }
-      .nav-links .btn-nav { padding: 0.6rem 0.8rem; }
-      .nav-soon { margin-left: 4px; padding: 2px 4px 1px; font-size: 0.5rem; }
+      .nav-links a { font-size: 0.72rem; letter-spacing: 0.05em; }
+      .nav-links .btn-nav { padding: 0.7rem 0.9rem; }
+      .nav-soon { margin-left: 4px; padding: 2px 5px; font-size: 0.7rem; }
     }
 
     .btn {
@@ -218,6 +235,7 @@
       gap: 8px;
       border: 1.5px solid var(--gold);
       padding: 0.85rem 1.5rem;
+      min-height: 44px;
       font-size: 0.82rem;
       font-weight: 600;
       letter-spacing: 0.14em;
@@ -232,6 +250,7 @@
     .btn:focus-visible,
     .nav-links a:focus-visible,
     .wordmark:focus-visible,
+    .nav-toggle:focus-visible,
     summary:focus-visible {
       outline: 2px solid var(--gold);
       outline-offset: 3px;
@@ -246,7 +265,7 @@
       color: var(--black);
     }
     .btn-nav {
-      padding: 0.65rem 1.1rem;
+      padding: 0.7rem 1.1rem;
       font-size: 0.75rem;
     }
 
@@ -485,7 +504,7 @@
     }
     .issue p {
       color: var(--cream-muted);
-      font-size: 0.98rem;
+      font-size: 1rem;
     }
 
     /* ——— Involved ——— */
@@ -505,9 +524,10 @@
       padding: 32px 28px;
     }
     .form-row { margin-bottom: 18px; }
-    .form label {
+    .form label,
+    .form-legend {
       display: block;
-      font-size: 0.72rem;
+      font-size: 0.875rem;
       font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
@@ -519,10 +539,15 @@
     .form select {
       width: 100%;
       background: var(--black);
-      border: 1px solid var(--gold-line);
+      border: 1px solid var(--control-border);
       padding: 12px 14px;
       color: var(--cream);
       border-radius: 0;
+    }
+    .form input::placeholder,
+    .form textarea::placeholder {
+      color: var(--cream-muted);
+      opacity: 1;
     }
     .form input:focus,
     .form textarea:focus,
@@ -530,17 +555,25 @@
       outline: none;
       border-color: var(--gold);
     }
+    .form input:focus-visible,
+    .form textarea:focus-visible,
+    .form select:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
     .form textarea { min-height: 110px; resize: vertical; }
     .checks {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px 16px;
+      gap: 8px 16px;
     }
     .form label.check {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.95rem;
+      gap: 12px;
+      min-height: 44px;
+      padding: 8px 4px;
+      font-size: 1rem;
       color: var(--cream);
       letter-spacing: 0.01em;
       text-transform: none;
@@ -548,7 +581,20 @@
       cursor: pointer;
       margin-bottom: 0;
     }
-    .check input { width: auto; accent-color: var(--gold); }
+    .check input {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      accent-color: var(--gold);
+      margin: 0;
+    }
+    .check input:focus {
+      outline: none;
+    }
+    .check input:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
     .form-note {
       margin-top: 14px;
       font-size: 0.85rem;
@@ -569,9 +615,16 @@
       background: rgba(196, 92, 74, 0.16);
       padding: 16px 20px;
       color: var(--cream);
-      margin-bottom: 18px;
+      margin: 14px 0 0;
     }
     .form-error.is-visible { display: block; }
+    .form-submit-row {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      margin-top: 4px;
+    }
     .form-honey {
       position: absolute;
       left: -9999px;
@@ -657,15 +710,21 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 8px;
+      gap: 0;
     }
     .footer-links a {
       color: var(--gold);
       font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 10px 4px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
     }
     .footer-links a.footer-login {
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.9rem;
       font-weight: 400;
     }
     .footer-links a.footer-login:hover { color: var(--gold); }
@@ -742,7 +801,7 @@
     }
     .tl-body {
       color: var(--cream-muted);
-      font-size: 0.98rem;
+      font-size: 1rem;
       max-width: 54ch;
     }
 
@@ -773,7 +832,7 @@
       .footer-links { align-items: flex-start; }
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 720px), ((hover: none) and (pointer: coarse)) {
       :root { --nav-h: 64px; }
       .nav-toggle { display: flex; }
       .nav-links {
@@ -792,11 +851,14 @@
       .nav-links.is-open { display: flex; }
       .nav-links li { border-top: 1px solid var(--gold-line); }
       .nav-links a, .nav-links .btn {
-        display: block;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         width: calc(100% - 40px);
         margin: 0 auto;
         text-align: center;
-        padding: 16px 8px;
+        padding: 14px 8px;
+        min-height: 44px;
       }
       .nav-links .btn { width: calc(100% - 40px); margin: 12px auto 4px; }
       .issue-grid { grid-template-columns: 1fr; }
@@ -810,6 +872,30 @@
       .btn { width: 100%; max-width: 320px; }
       .hero-actions { width: 100%; }
       .hero-actions .btn { flex: 1 1 180px; max-width: none; }
+      .issue p, .tl-body { font-size: 1rem; }
+    }
+
+    @media (max-height: 500px) and (orientation: landscape) {
+      .hero {
+        min-height: 0;
+        padding-top: calc(var(--nav-h) + 16px);
+        padding-bottom: 28px;
+      }
+      .hero-inner {
+        grid-template-columns: 1fr auto;
+        gap: 20px;
+        align-items: center;
+      }
+      .seal {
+        order: 0;
+        max-width: 120px;
+        max-height: 120px;
+      }
+      .hero h1 { font-size: clamp(2.6rem, 12vh, 4.4rem); }
+      .hero-office { font-size: clamp(1.2rem, 4vh, 1.8rem); }
+      .hero-tag { margin-top: 0.6rem; font-size: 1rem; }
+      .hero-actions { margin-top: 1rem; }
+      .eyebrow { margin-bottom: 0.6rem; }
     }
   </style>
 </head>
@@ -853,8 +939,8 @@
           <p class="hero-office">for President</p>
           <p class="hero-tag">Restore liberty. Restrain power.</p>
           <div class="hero-actions">
-            <a class="btn btn-solid" href="#donate">Donate</a>
-            <a class="btn" href="#involved">Volunteer</a>
+            <a class="btn btn-solid" href="#involved">Volunteer</a>
+            <a class="btn" href="#donate">Donations (soon)</a>
           </div>
         </div>
         <div class="seal" aria-hidden="true">
@@ -980,7 +1066,7 @@
         <div class="issues-intro">
           <p class="section-kicker">Issues</p>
           <h2>A platform for a freer country</h2>
-          <p class="lede">Standard Libertarian planks to start from — a government bound by the Constitution, a peaceful foreign policy, and the right of every person to live, work, and speak without asking permission.</p>
+          <p class="lede">A government bound by the Constitution, a peaceful foreign policy, and the right of every person to live, work, and speak without asking permission.</p>
         </div>
         <div class="issue-grid">
           <article class="issue">
@@ -1060,7 +1146,7 @@
             </div>
             <div>
               <h3 class="tl-title">California LP primary nomination-paper window</h3>
-              <p class="tl-body">Expected dates, computed from 2024 offsets. The official 2028 window has not yet been published.</p>
+              <p class="tl-body">Approximate window based on the last cycle. The official 2028 dates have not been published yet.</p>
             </div>
           </li>
           <li class="tl-item">
@@ -1103,11 +1189,8 @@
           <p class="lede">Libertarian nominations are won by people who show up — at state conventions, on phones, and in their own communities. If you want to help, leave a note below.</p>
         </div>
         <form class="form" id="volunteer-form" action="https://formsubmit.co/info@jacksonforliberty.com" method="post">
-          <div class="form-success" id="form-success" role="status">
+          <div class="form-success" id="form-success" role="status" tabindex="-1">
             Thank you. Your signup is on its way to the campaign, and we'll be in touch.
-          </div>
-          <div class="form-error" id="form-error" role="alert">
-            Sorry, we couldn't send your signup. Please try again in a moment.
           </div>
           <div class="form-fields">
             <input type="hidden" name="_subject" value="New signup from jacksonforliberty.com">
@@ -1195,7 +1278,7 @@
               </div>
             </div>
             <div class="form-row">
-              <span class="form-legend" id="help-label" style="display:block;font-size:0.72rem;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;">How you can help</span>
+              <span class="form-legend" id="help-label">How you can help</span>
               <div class="checks" role="group" aria-labelledby="help-label">
                 <label class="check"><input type="checkbox" name="help" value="Convention"> State conventions</label>
                 <label class="check"><input type="checkbox" name="help" value="Phones"> Phone banking</label>
@@ -1212,8 +1295,13 @@
             <div class="form-row">
               <label class="check check-optin"><input type="checkbox" id="email_list" name="email_list" value="Yes"> Add me to the campaign email list</label>
             </div>
-            <button class="btn btn-solid" type="submit">I want to help</button>
-            <p class="form-note">We'll use your details only to follow up about volunteering.</p>
+            <div class="form-submit-row">
+              <button class="btn btn-solid" type="submit">I want to help</button>
+              <div class="form-error" id="form-error" role="alert" tabindex="-1">
+                Sorry, we couldn't send your signup. Please try again in a moment, or email <a href="mailto:info@jacksonforliberty.com">info@jacksonforliberty.com</a>.
+              </div>
+            </div>
+            <p class="form-note">We'll use your details only to follow up about volunteering. Check the email-list box above if you also want store and campaign updates.</p>
           </div>
         </form>
       </div>
@@ -1254,6 +1342,12 @@
     (function () {
       const toggle = document.querySelector(".nav-toggle");
       const links = document.getElementById("nav-links");
+      function closeNavMenu() {
+        if (!toggle || !links) return;
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open menu");
+        links.classList.remove("is-open");
+      }
       if (toggle && links) {
         toggle.addEventListener("click", function () {
           const open = toggle.getAttribute("aria-expanded") === "true";
@@ -1263,10 +1357,14 @@
         });
         links.querySelectorAll("a").forEach(function (a) {
           a.addEventListener("click", function () {
-            toggle.setAttribute("aria-expanded", "false");
-            toggle.setAttribute("aria-label", "Open menu");
-            links.classList.remove("is-open");
+            closeNavMenu();
           });
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && links.classList.contains("is-open")) {
+            closeNavMenu();
+            toggle.focus();
+          }
         });
       }
 
@@ -1329,9 +1427,25 @@
         v = String(v == null ? "" : v).trim();
         return v.length > max ? v.slice(0, max) : v;
       }
-      function saveSignupCopy(payload) {
+      function signupDedupeKey(email) {
+        return "jfl_signup_saved:" + String(email || "").trim().toLowerCase();
+      }
+      function wasSignupSaved(submissionId, email) {
         try {
-          if (String(payload._honey || "").trim()) return;  // honeypot filled: likely a bot
+          if (sessionStorage.getItem("jfl_signup_id:" + submissionId) === "1") return true;
+          if (sessionStorage.getItem(signupDedupeKey(email)) === "1") return true;
+        } catch (e) {}
+        return false;
+      }
+      function markSignupSaved(submissionId, email) {
+        try {
+          sessionStorage.setItem("jfl_signup_id:" + submissionId, "1");
+          sessionStorage.setItem(signupDedupeKey(email), "1");
+        } catch (e) {}
+      }
+      function saveSignupCopy(payload, submissionId) {
+        try {
+          if (String(payload._honey || "").trim()) return Promise.resolve(false);
           var row = {
             name: clip(payload.name, 120),
             email: clip(payload.email, 254).toLowerCase(),
@@ -1339,8 +1453,9 @@
             interests: clip(payload.help, 300) || null,
             email_list: payload.email_list === "Yes"
           };
-          if (!row.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) return;
-          fetch(SIGNUPS_URL, {
+          if (!row.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.email)) return Promise.resolve(false);
+          if (wasSignupSaved(submissionId, row.email)) return Promise.resolve(true);
+          return fetch(SIGNUPS_URL, {
             method: "POST",
             keepalive: true,
             headers: {
@@ -1350,8 +1465,20 @@
               "Prefer": "return=minimal"
             },
             body: JSON.stringify(row)
-          }).catch(function () {});
-        } catch (err) { /* never block the email signup */ }
+          }).then(function (res) {
+            // 201 created, or 409/23505-style duplicate from throttle — treat as saved
+            if (res.ok || res.status === 409) {
+              markSignupSaved(submissionId, row.email);
+              return true;
+            }
+            return false;
+          }).catch(function () { return false; });
+        } catch (err) { return Promise.resolve(false); }
+      }
+      function focusResult(el) {
+        if (!el) return;
+        try { el.focus({ preventScroll: false }); } catch (e) { try { el.focus(); } catch (e2) {} }
+        try { el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
       }
       if (form) {
         form.addEventListener("submit", function (e) {
@@ -1375,23 +1502,35 @@
           if (!payload.location) delete payload.location;
           payload.email_list = payload.email_list === "Yes" ? "Yes" : "No";  // opt-in shown in the notification email too
           if (payload.email) payload._replyto = payload.email;
-          saveSignupCopy(payload);
+          var submissionId = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+            : (Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10));
+          payload._submission_id = submissionId;
 
           if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.setAttribute("aria-busy", "true");
             if (!submitBtn.dataset.label) submitBtn.dataset.label = submitBtn.textContent;
-            submitBtn.textContent = "Sending…";
+            submitBtn.textContent = "Sending your signup…";
           }
 
-          fetch(FORM_ENDPOINT, {
+          var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+          var timedOut = false;
+          var timer = setTimeout(function () {
+            timedOut = true;
+            if (controller) controller.abort();
+          }, 15000);
+
+          var fetchOpts = {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
               "Accept": "application/json"
             },
             body: JSON.stringify(payload)
-          })
+          };
+          if (controller) fetchOpts.signal = controller.signal;
+
+          fetch(FORM_ENDPOINT, fetchOpts)
             .then(function (res) {
               return res.text().then(function (text) {
                 var data = {};
@@ -1400,18 +1539,33 @@
               });
             })
             .then(function (result) {
+              clearTimeout(timer);
               var data = result.data || {};
               var message = String(data.message || "");
               var pendingActivation = /activat/i.test(message);
               var succeeded = data.success === true || data.success === "true" || pendingActivation ||
                 (result.ok && data.success !== false && data.success !== "false");
               if (!succeeded) throw new Error(data.message || "Submit failed");
-              form.classList.add("is-sent");
-              if (success) success.classList.add("is-visible");
-              form.reset();
+              return saveSignupCopy(payload, submissionId).then(function () {
+                form.classList.add("is-sent");
+                if (success) {
+                  success.classList.add("is-visible");
+                  focusResult(success);
+                }
+                form.reset();
+              });
             })
             .catch(function () {
-              if (errorBox) errorBox.classList.add("is-visible");
+              clearTimeout(timer);
+              if (errorBox) {
+                if (timedOut) {
+                  errorBox.innerHTML = 'This is taking too long. Please try again, or email <a href="mailto:info@jacksonforliberty.com">info@jacksonforliberty.com</a>.';
+                } else {
+                  errorBox.innerHTML = 'Sorry, we couldn\'t send your signup. Please try again in a moment, or email <a href="mailto:info@jacksonforliberty.com">info@jacksonforliberty.com</a>.';
+                }
+                errorBox.classList.add("is-visible");
+                focusResult(errorBox);
+              }
               if (submitBtn) {
                 submitBtn.disabled = false;
                 submitBtn.removeAttribute("aria-busy");

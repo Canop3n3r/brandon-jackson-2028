@@ -90,45 +90,10 @@
       <div class="section-inner">
         <p class="section-kicker">Photo gallery</p>
         <h2>From the campaign trail</h2>
-        <p class="lede">Photos from past events are on their way. Check back soon.</p>
-        <ul class="tile-grid" aria-label="Photo gallery placeholders">
-          <li class="tile">
-            <span class="tile-tag">Soon</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h3.5L8 5.5h8L17.5 8H21v11H3z"/><circle cx="12" cy="13.5" r="3.6"/></svg>
-            <span class="tile-name">Rallies</span>
-            <span class="tile-label">Photos coming soon</span>
-          </li>
-          <li class="tile">
-            <span class="tile-tag">Soon</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h3.5L8 5.5h8L17.5 8H21v11H3z"/><circle cx="12" cy="13.5" r="3.6"/></svg>
-            <span class="tile-name">Protests</span>
-            <span class="tile-label">Photos coming soon</span>
-          </li>
-          <li class="tile">
-            <span class="tile-tag">Soon</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h3.5L8 5.5h8L17.5 8H21v11H3z"/><circle cx="12" cy="13.5" r="3.6"/></svg>
-            <span class="tile-name">Community</span>
-            <span class="tile-label">Photos coming soon</span>
-          </li>
-          <li class="tile">
-            <span class="tile-tag">Soon</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h3.5L8 5.5h8L17.5 8H21v11H3z"/><circle cx="12" cy="13.5" r="3.6"/></svg>
-            <span class="tile-name">Coalition</span>
-            <span class="tile-label">Photos coming soon</span>
-          </li>
-          <li class="tile">
-            <span class="tile-tag">Soon</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h3.5L8 5.5h8L17.5 8H21v11H3z"/><circle cx="12" cy="13.5" r="3.6"/></svg>
-            <span class="tile-name">Conventions</span>
-            <span class="tile-label">Photos coming soon</span>
-          </li>
-          <li class="tile">
-            <span class="tile-tag">Soon</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8h3.5L8 5.5h8L17.5 8H21v11H3z"/><circle cx="12" cy="13.5" r="3.6"/></svg>
-            <span class="tile-name">On the Road</span>
-            <span class="tile-label">Photos coming soon</span>
-          </li>
-        </ul>
+        <div class="empty-gallery" role="status">
+          <p>Event photos aren’t posted yet. When they are, they’ll show up here.</p>
+          <a class="btn btn-solid" href="/#involved">Volunteer at the next event</a>
+        </div>
       </div>
     </section>
 
@@ -167,6 +132,12 @@
     (function () {
       const toggle = document.querySelector(".nav-toggle");
       const links = document.getElementById("nav-links");
+      function closeNavMenu() {
+        if (!toggle || !links) return;
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open menu");
+        links.classList.remove("is-open");
+      }
       if (toggle && links) {
         toggle.addEventListener("click", function () {
           const open = toggle.getAttribute("aria-expanded") === "true";
@@ -175,11 +146,13 @@
           links.classList.toggle("is-open", !open);
         });
         links.querySelectorAll("a").forEach(function (a) {
-          a.addEventListener("click", function () {
-            toggle.setAttribute("aria-expanded", "false");
-            toggle.setAttribute("aria-label", "Open menu");
-            links.classList.remove("is-open");
-          });
+          a.addEventListener("click", closeNavMenu);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && links.classList.contains("is-open")) {
+            closeNavMenu();
+            toggle.focus();
+          }
         });
       }
       // Same anonymous visit counter as the homepage (portal Visits tab). Public anon key: insert-only, enforced by Row Level Security.
