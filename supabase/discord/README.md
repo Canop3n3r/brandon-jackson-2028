@@ -22,7 +22,7 @@ the web portal (https://jacksonforliberty.com/portal/). Both end up in the same 
    `portal_messages_webhook` trigger (AFTER INSERT, only when `author = 'brandon'`) fires the same
    webhook as a portal message. Bot replies (`author='bot'`) don't fire it.
 6. It answers in Discord within 3 seconds, echoing the message and saying the bot is on it.
-7. The portal chat shows the message in the thread, labeled "You via Discord".
+7. The portal chat shows the message in the thread, labeled "Team via Discord".
 
 The assistant's reply is posted to the portal thread as usual, and, when the message came from
 Discord, also to the Discord channel with `post_reply.py`.
