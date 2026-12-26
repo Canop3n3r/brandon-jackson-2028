@@ -127,9 +127,9 @@
       <div class="section-inner">
         <p class="section-kicker">Stay in the loop</p>
         <h2>Be first in line</h2>
-        <p class="lede">Want to know when the store opens? Sign up as a volunteer and opt in to campaign emails, or write to <a href="mailto:info@jacksonforliberty.com">info@jacksonforliberty.com</a>.</p>
+        <p class="lede">Want store opening updates? Use Get store updates below, check the email-list box on the volunteer form, or write to <a href="mailto:info@jacksonforliberty.com">info@jacksonforliberty.com</a>.</p>
         <div class="cta-actions">
-          <a class="btn btn-invert" href="/#involved">Sign up</a>
+          <a class="btn btn-invert" href="/#involved">Get store updates</a>
           <a class="btn btn-ghost-dark" href="/">Back to home</a>
         </div>
       </div>
@@ -158,6 +158,12 @@
     (function () {
       const toggle = document.querySelector(".nav-toggle");
       const links = document.getElementById("nav-links");
+      function closeNavMenu() {
+        if (!toggle || !links) return;
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-label", "Open menu");
+        links.classList.remove("is-open");
+      }
       if (toggle && links) {
         toggle.addEventListener("click", function () {
           const open = toggle.getAttribute("aria-expanded") === "true";
@@ -166,11 +172,13 @@
           links.classList.toggle("is-open", !open);
         });
         links.querySelectorAll("a").forEach(function (a) {
-          a.addEventListener("click", function () {
-            toggle.setAttribute("aria-expanded", "false");
-            toggle.setAttribute("aria-label", "Open menu");
-            links.classList.remove("is-open");
-          });
+          a.addEventListener("click", closeNavMenu);
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && links.classList.contains("is-open")) {
+            closeNavMenu();
+            toggle.focus();
+          }
         });
       }
       // Same anonymous visit counter as the homepage (portal Visits tab). Public anon key: insert-only, enforced by Row Level Security.

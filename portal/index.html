@@ -14,6 +14,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
+      color-scheme: dark;
+      --field-line: #8A8576;
       --gold: #FED105;
       --gold-dim: rgba(254, 209, 5, 0.14);
       --gold-line: rgba(254, 209, 5, 0.35);
@@ -44,7 +46,7 @@
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
     .nav {
-      height: 72px;
+      height: 60px;
       display: flex;
       align-items: center;
       border-bottom: 1px solid var(--gold-line);
@@ -60,6 +62,7 @@
     }
     .wordmark {
       display: flex; align-items: center; gap: 10px;
+      min-height: 44px; padding: 0 8px; margin-left: -8px;
       color: var(--cream);
       font-family: "Bebas Neue", sans-serif;
       font-size: 1.35rem;
@@ -69,7 +72,7 @@
     .wordmark:hover { color: var(--gold); text-decoration: none; }
     .wordmark svg { width: 28px; height: 28px; }
     .tag {
-      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.18em;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em;
       text-transform: uppercase; color: var(--gold);
     }
 
@@ -77,7 +80,7 @@
       flex: 1;
       width: min(880px, calc(100% - 40px));
       margin: 0 auto;
-      padding: 48px 0 56px;
+      padding: 32px 0 48px;
     }
     h1 {
       font-family: "Bebas Neue", sans-serif;
@@ -91,7 +94,7 @@
       font-style: italic;
       font-size: 1.35rem;
       color: var(--cream-muted);
-      margin: 10px 0 28px;
+      margin: 8px 0 20px;
     }
     .panel {
       background: var(--panel);
@@ -100,25 +103,27 @@
     }
     label {
       display: block;
-      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em;
+      font-size: 0.875rem; font-weight: 600; letter-spacing: 0.14em;
       text-transform: uppercase; color: var(--cream-muted);
       margin-bottom: 8px;
     }
     input[type="email"], textarea {
       width: 100%;
       background: var(--black);
-      border: 1px solid var(--gold-line);
+      border: 1px solid var(--field-line);
       padding: 0.85rem 1rem;
       color: var(--cream);
       outline: none;
     }
     input[type="email"]:focus, textarea:focus { border-color: var(--gold); }
     textarea { resize: vertical; min-height: 88px; }
+    input::placeholder, textarea::placeholder { color: #C9C3B0; opacity: 1; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center;
+      min-height: 44px; min-width: 44px;
       border: 1.5px solid var(--gold);
       padding: 0.85rem 1.5rem;
-      font-size: 0.82rem; font-weight: 600; letter-spacing: 0.14em;
+      font-size: 0.875rem; font-weight: 600; letter-spacing: 0.14em;
       text-transform: uppercase;
       background: transparent; color: var(--gold);
       line-height: 1;
@@ -128,12 +133,13 @@
     .btn:disabled { opacity: 0.55; cursor: wait; }
     .btn-solid { background: var(--gold); color: var(--black); }
     .btn-solid:hover { background: var(--cream); border-color: var(--cream); }
-    .btn-small { padding: 0.55rem 0.9rem; font-size: 0.72rem; }
-    .btn:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible {
+    .btn-small { padding: 0.55rem 0.9rem; letter-spacing: 0.1em; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible, summary:focus-visible {
       outline: 2px solid var(--gold); outline-offset: 3px;
     }
+    summary { cursor: pointer; padding: 11px 0; min-height: 44px; font-size: 0.875rem; font-weight: 600; color: var(--gold); }
     .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
-    .status { margin-top: 14px; font-size: 0.95rem; color: var(--cream-muted); min-height: 1.5em; }
+    .status { margin-top: 14px; font-size: 1rem; color: var(--cream-muted); min-height: 1.5em; }
     .status.error { color: #ff8a7a; }
     .status.ok { color: var(--gold); }
 
@@ -143,13 +149,21 @@
       border-bottom: 1px solid var(--gold-line);
       padding-bottom: 14px; margin-bottom: 14px;
     }
-    .who { font-size: 0.9rem; color: var(--cream-muted); }
-    .who strong { color: var(--cream); font-weight: 500; }
+    .who { font-size: 1rem; color: var(--cream-muted); }
+    .who strong { color: var(--cream); font-weight: 500; overflow-wrap: anywhere; }
     .note {
-      font-size: 0.92rem; color: var(--cream-muted);
+      font-size: 1rem; color: var(--cream-muted);
       background: var(--gold-dim); border-left: 3px solid var(--gold);
       padding: 10px 14px; margin-bottom: 16px;
     }
+    .note details summary { padding-bottom: 8px; }
+    .note details p { padding-bottom: 4px; }
+    .load-error {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+      border: 1px solid #ff8a7a; padding: 12px 14px; margin-bottom: 14px; color: #ff8a7a;
+    }
+    .load-error p { flex: 1 1 200px; }
+    .unloaded .viewbar, .unloaded .table-wrap, .unloaded #visits-month-view, .unloaded #visits-state-view { display: none; }
     .thread {
       height: min(56vh, 520px);
       overflow-y: auto;
@@ -158,22 +172,37 @@
     }
     .msg { max-width: 82%; padding: 10px 14px; border: 1px solid var(--gold-line); }
     .msg .meta {
-      font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
+      font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
       color: var(--muted); margin-bottom: 4px;
     }
-    .msg .body { white-space: pre-wrap; word-wrap: break-word; }
+    .msg .body { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .msg .body a { text-decoration: underline; text-underline-offset: 3px; }
+    .msg.brandon .body a { color: var(--black); font-weight: 600; }
+    .msg-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .msg-act {
+      min-height: 44px; min-width: 44px; padding: 0 12px;
+      background: transparent; border: 1px solid var(--gold-line); color: var(--cream-muted);
+      font-size: 0.875rem;
+    }
+    .msg-act:hover { color: var(--cream); border-color: var(--gold); }
+    .msg.brandon .msg-act { color: var(--black); border-color: rgba(11, 11, 11, 0.45); }
+    .msg.brandon .msg-act:hover { background: rgba(11, 11, 11, 0.1); border-color: var(--black); }
+    .msg.brandon a:focus-visible, .msg.brandon button:focus-visible { outline-color: var(--black); outline-offset: 2px; }
+    .msg .undo-note { font-size: 0.75rem; margin-top: 8px; font-style: italic; }
+    .waiting { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 0 4px 12px; color: var(--cream-muted); }
+    .waiting .row { margin-top: 0; }
     .msg.brandon { align-self: flex-end; background: var(--gold); color: var(--black); border-color: var(--gold); }
     .msg.brandon .meta { color: rgba(11, 11, 11, 0.62); }
     .msg.bot { align-self: flex-start; background: var(--charcoal); }
-    .empty { color: var(--muted); text-align: center; margin: auto; font-size: 0.95rem; }
+    .empty { color: var(--muted); text-align: center; margin: auto; font-size: 1rem; }
     .tabs {
-      display: flex; gap: 4px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
       border-bottom: 1px solid var(--gold-line);
     }
     .tab {
       background: transparent; border: 0; border-bottom: 2px solid transparent;
-      padding: 0.6rem 1rem; margin-bottom: -1px;
-      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+      min-height: 44px; min-width: 44px; padding: 0.6rem 1rem; margin-bottom: -1px;
+      font-size: 0.875rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
       color: var(--cream-muted);
     }
     .tab:hover { color: var(--cream); }
@@ -186,7 +215,7 @@
     table.data th, table.data td { text-align: left; padding: 8px 12px; border-bottom: 1px solid rgba(254, 209, 5, 0.12); vertical-align: top; }
     table.data th {
       position: sticky; top: 0; background: var(--charcoal);
-      font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cream-muted); font-weight: 600;
+      font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cream-muted); font-weight: 600;
     }
     table.data td { word-break: break-word; }
     table.data td.nowrap { white-space: nowrap; color: var(--cream-muted); }
@@ -196,35 +225,37 @@
       padding: 10px 14px; border: 1px solid var(--gold-line); background: var(--charcoal);
     }
     .team .addr { word-break: break-all; }
-    .team .sub { font-size: 0.78rem; color: var(--muted); }
+    .team .sub { font-size: 0.875rem; color: var(--muted); }
     table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .bars { display: flex; align-items: flex-end; gap: 6px; height: 140px; padding: 12px 12px 0; margin-bottom: 14px; border: 1px solid var(--gold-line); background: var(--charcoal); overflow-x: auto; }
-    .bar { flex: 1 0 34px; max-width: 64px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; }
+    .bar { flex: 1 0 52px; max-width: 64px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; }
     .bar .fill { width: 100%; background: var(--gold); min-height: 2px; }
-    .bar .val { font-size: 0.7rem; color: var(--cream); font-variant-numeric: tabular-nums; }
-    .bar .lbl { font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-bottom: 6px; white-space: nowrap; }
+    .bar .val { font-size: 0.75rem; color: var(--cream); font-variant-numeric: tabular-nums; }
+    .bar .lbl { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); padding-bottom: 6px; white-space: nowrap; }
     .composer { border-top: 1px solid var(--gold-line); padding-top: 14px; }
     .viewbar { display: flex; justify-content: space-between; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 14px; }
-    .seg { display: inline-flex; border: 1px solid var(--gold-line); }
+    .seg { display: inline-flex; flex-wrap: wrap; gap: 8px; }
     .seg button {
-      background: transparent; border: 0; padding: 0.5rem 0.85rem;
-      font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cream-muted);
+      background: transparent; border: 1px solid var(--gold-line); min-height: 44px; min-width: 44px; padding: 0.5rem 0.85rem;
+      font-size: 0.875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--cream-muted);
     }
-    .seg button + button { border-left: 1px solid var(--gold-line); }
-    .seg button[aria-pressed="true"] { background: var(--gold); color: var(--black); }
+    .seg button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--black); }
     .seg button:focus-visible, select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .filter { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .filter label { margin: 0; }
     select {
       font: inherit; color: var(--cream); background: var(--black);
-      border: 1px solid var(--gold-line); padding: 0.45rem 0.6rem; max-width: 100%;
+      border: 1px solid var(--field-line); min-height: 44px; padding: 0.45rem 0.6rem; max-width: 100%;
     }
     table.data td.act { white-space: nowrap; text-align: right; }
-    table.data td.act .btn + .btn { margin-left: 6px; }
+    table.data td.act .btn + .btn { margin-left: 8px; }
     .share { display: inline-block; height: 8px; background: var(--gold); vertical-align: middle; margin-right: 8px; min-width: 2px; }
     table.data td.st { word-break: normal; overflow-wrap: normal; min-width: 7em; }
     table.data tfoot td { font-weight: 600; border-top: 1px solid var(--gold-line); }
-    .hint { font-size: 0.78rem; color: var(--muted); }
+    .hint { font-size: 0.875rem; color: var(--muted); }
+    @media (hover: none) and (pointer: coarse) {
+      .kbd-hint { display: none; }
+    }
 
     /* Photo attachments */
     .attach-btn { gap: 8px; }
@@ -236,19 +267,26 @@
       border: 1px solid var(--gold-line); background: var(--charcoal); overflow: hidden;
     }
     .pv img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .pv .fname { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 6px; font-size: 0.66rem; color: var(--cream-muted); text-align: center; word-break: break-all; }
+    .pv .fname { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 6px; font-size: 0.75rem; color: var(--cream-muted); text-align: center; word-break: break-all; }
+    /* 44px hit area around a smaller visible square */
     .pv .rm {
-      position: absolute; top: 4px; right: 4px; width: 26px; height: 26px;
-      border: 1px solid var(--gold); background: rgba(11, 11, 11, 0.85); color: var(--gold);
-      font-size: 1rem; line-height: 1; display: flex; align-items: center; justify-content: center;
+      position: absolute; top: 0; right: 0; width: 44px; height: 44px; z-index: 1;
+      border: 0; background: transparent; color: var(--gold);
+      font-size: 1.1rem; line-height: 1; display: flex; align-items: center; justify-content: center;
     }
-    .pv .rm:hover { background: var(--gold); color: var(--black); }
+    .pv .rm::before {
+      content: ""; position: absolute; inset: 8px; z-index: -1;
+      border: 1px solid var(--gold); background: rgba(11, 11, 11, 0.85);
+    }
+    .pv .rm:hover { color: var(--black); }
+    .pv .rm:hover::before { background: var(--gold); }
+    .pv .rm:focus-visible { outline-offset: -4px; }
     .pv .prog { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--gold); width: 0; transition: width 0.2s linear; }
     .pv.done .prog { width: 100% !important; }
     .pv.err { border-color: #ff8a7a; }
     .pv.err .prog { background: #ff8a7a; width: 100% !important; }
     .composer.dragover { outline: 2px dashed var(--gold); outline-offset: 6px; }
-    .msg .photos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .msg .photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .msg .photos:first-child { margin-top: 0; }
     .msg .photo {
       width: 120px; height: 120px; padding: 0; border: 1px solid rgba(11, 11, 11, 0.25);
@@ -256,7 +294,9 @@
     }
     .msg.bot .photo { border-color: var(--gold-line); background: var(--black); }
     .msg .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .msg .photo span { font-size: 0.66rem; padding: 4px; display: block; }
+    .msg .photo img:not([src]) { display: none; }
+    .msg .photo span { font-size: 0.75rem; line-height: 1.35; padding: 4px; display: block; }
+    .msg .photo .retry { text-decoration: underline; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
     .lightbox {
       position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.95);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px;
@@ -271,14 +311,16 @@
 
     footer {
       border-top: 1px solid var(--gold-line);
-      padding: 24px 20px 32px;
+      padding: 12px 20px 20px;
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.875rem;
       color: var(--muted);
     }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; }
     @media (max-width: 560px) {
       .panel { padding: 20px; }
-      .tab { padding: 0.6rem 0.7rem; letter-spacing: 0.1em; }
+      .tabs { column-gap: 8px; }
+      .tab { flex: 1 0 auto; padding: 0.6rem 0.25rem; letter-spacing: 0.06em; }
       .msg { max-width: 92%; }
       .btn { width: 100%; }
       .btn-small { width: auto; }
@@ -290,8 +332,58 @@
       table.data td.st { min-width: 6em; }
       table.data td.act .btn-small { padding: 0.45rem 0.55rem; letter-spacing: 0.08em; }
       table.data .col-share { display: none; }
-      table.data td.act .btn { display: block; width: 100%; }
-      table.data td.act .btn + .btn { margin: 6px 0 0; }
+      table.data td.act .btn { display: flex; width: 100%; }
+      table.data td.act .btn + .btn { margin: 8px 0 0; }
+
+      /* Signups list becomes one card per person */
+      #signups-list-wrap { border: 0; max-height: none; overflow: visible; }
+      #signups-table, #signups-table tbody, #signups-table tr, #signups-table td { display: block; }
+      #signups-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      #signups-table tr { border: 1px solid var(--gold-line); background: var(--charcoal); padding: 8px 12px; margin-bottom: 10px; }
+      #signups-table td { border: 0; padding: 4px 0; }
+      #signups-table td[data-label] { display: grid; grid-template-columns: 7em minmax(0, 1fr); gap: 8px; align-items: baseline; }
+      #signups-table td[data-label]::before {
+        content: attr(data-label); font-size: 0.875rem; font-weight: 600; letter-spacing: 0.02em;
+        text-transform: uppercase; color: var(--muted);
+      }
+      #signups-table td[data-label]:empty::after { content: "—"; }
+      #signups-table td.nowrap { white-space: normal; }
+      #signups-table td a { overflow-wrap: anywhere; }
+
+      /* By state: counts on one line, actions underneath, so nothing scrolls sideways */
+      #signups-states-table, #signups-states-table thead, #signups-states-table tbody { display: block; }
+      #signups-states-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 5.25em 5.25em; border-bottom: 1px solid rgba(254, 209, 5, 0.12); }
+      #signups-states-table th, #signups-states-table td { border: 0; min-width: 0; letter-spacing: 0.02em; }
+      #signups-states-table thead th:last-child { display: none; }
+      #signups-states-table td.act { grid-column: 1 / -1; display: flex; gap: 8px; padding-top: 0; }
+      #signups-states-table td.act .btn { width: auto; flex: 1; margin: 0; }
+      #signups-states-table td.hint { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px), (pointer: coarse) {
+      table.data { font-size: 1rem; }
+      table.data th, table.data th.num { font-size: 0.875rem; letter-spacing: 0.02em; white-space: normal; }
+      #signups-table td a { display: inline-flex; align-items: center; min-height: 44px; }
+    }
+    @media (max-width: 360px) {
+      .tab { font-size: 0.875rem; letter-spacing: 0.02em; }
+      .panel { padding: 14px; }
+      table.data th, table.data td { padding: 7px 4px; letter-spacing: 0; }
+      table.data td.st { min-width: 0; }
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      .nav { height: 48px; }
+      main { padding: 12px 0 24px; }
+      h1 { font-size: 2rem; }
+      .lede { font-size: 1.05rem; margin: 2px 0 10px; }
+      #chat-view .lede { display: none; }
+      #chat-view h1 { margin-bottom: 8px; }
+      .panel { padding: 14px 18px; }
+      #login-view label { margin-bottom: 4px; }
+      #login-view .row { margin-top: 10px; }
+      .chat-head { padding-bottom: 8px; margin-bottom: 8px; }
+      .tabs { margin-bottom: 8px; }
+      .note { margin-bottom: 10px; }
+      .thread { height: max(180px, 56vh); }
     }
   </style>
 </head>
@@ -337,7 +429,7 @@
           <p class="who">Signed in as <strong id="who-email"></strong></p>
           <button class="btn btn-small" id="signout-btn" type="button">Sign out</button>
         </div>
-        <div class="tabs" role="tablist" aria-label="Portal sections">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Portal sections">
           <button class="tab" role="tab" id="tabbtn-chat" data-tab="chat" aria-controls="tab-chat" aria-selected="true">Chat</button>
           <button class="tab" role="tab" id="tabbtn-signups" data-tab="signups" aria-controls="tab-signups" aria-selected="false" tabindex="-1">Signups</button>
           <button class="tab" role="tab" id="tabbtn-visits" data-tab="visits" aria-controls="tab-visits" aria-selected="false" tabindex="-1">Visits</button>
@@ -345,9 +437,23 @@
           <button class="tab" role="tab" id="tabbtn-team" data-tab="team" aria-controls="tab-team" aria-selected="false" tabindex="-1">Team</button>
         </div>
         <div class="tabpanel" id="tab-chat" role="tabpanel" aria-labelledby="tabbtn-chat">
-        <p class="note">Aaron's assistant reads every message here and usually replies within a few minutes. It handles content changes (wording, issues, photos, events) and setup, and you approve changes to your site, portal, and email yourself. A few limits stay in place: passwords and keys are never shown here, donations stay off until the committee, EIN, bank account, and payment processor are set up, and nothing that costs money is turned on without approval.</p>
+        <div class="note">
+          <p>Aaron's assistant reads every message here and usually replies within a few minutes.</p>
+          <details>
+            <summary>What it can do, and limits</summary>
+            <p>It handles content changes (wording, issues, photos, events) and setup, and you approve changes to your site, portal, and email yourself. A few limits stay in place: passwords and keys are never shown here, donations stay off until the committee, EIN, bank account, and payment processor are set up, and nothing that costs money is turned on without approval.</p>
+          </details>
+        </div>
+        <div class="load-error" id="chat-error" role="alert" hidden></div>
         <div class="thread" id="thread" aria-live="polite" aria-label="Message history">
           <p class="empty" id="empty">Loading messages…</p>
+        </div>
+        <div class="waiting" id="waiting" hidden>
+          <p id="waiting-text" role="status">Waiting for assistant…</p>
+          <div class="row tight" id="waiting-actions" hidden>
+            <button class="btn btn-small" id="waiting-retry" type="button">Check again</button>
+            <button class="btn btn-small" id="waiting-followup" type="button">Send a follow-up</button>
+          </div>
         </div>
         <form class="composer" id="send-form">
           <label for="body">Your message</label>
@@ -360,22 +466,29 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
               Photos
             </button>
-            <span class="hint">Up to 10 photos, 20 MB each · Ctrl/⌘ + Enter to send</span>
+            <span class="hint">Up to 10 photos, 20 MB each<span class="kbd-hint"> · Ctrl/⌘ + Enter to send</span></span>
           </div>
           <p class="status" id="send-status" role="status" aria-live="polite"></p>
         </form>
         </div>
 
-        <div class="tabpanel" id="tab-signups" role="tabpanel" aria-labelledby="tabbtn-signups" hidden>
+        <div class="tabpanel unloaded" id="tab-signups" role="tabpanel" aria-labelledby="tabbtn-signups" hidden>
           <div class="toolbar">
-            <p class="who" id="signups-count">Loading…</p>
+            <p class="who" id="signups-count">Loading signups…</p>
             <div class="row tight">
               <button class="btn btn-small" id="signups-refresh" type="button">Refresh</button>
               <button class="btn btn-small btn-solid" id="signups-csv" type="button" disabled>Download CSV</button>
               <button class="btn btn-small" id="signups-csv-list" type="button" disabled>Download email list CSV</button>
             </div>
           </div>
-          <p class="note">Volunteer signups from the site's "Get involved" form. Each one is still emailed to info@ as before. Signups sent before this tab went live are only in the info@ inbox, and message text stays in the email only. "Email list" shows who ticked the opt-in box; "Download email list CSV" exports just those people. "By state" counts signups per state (read from what people typed for city/state; anything that can't be matched to a state is listed as Unknown), and you can download a CSV for any one state.</p>
+          <div class="note">
+            <p>Volunteer signups from the site's "Get involved" form. Each one is still emailed to info@ as before.</p>
+            <details>
+              <summary>About exports, dates, and history</summary>
+              <p>Signups sent before this tab went live are only in the info@ inbox, and message text stays in the email only. Dates here are in your device's time zone; CSV downloads use UTC. "Email list" shows who ticked the opt-in box; "Download email list CSV" exports just those people. "By state" counts signups per state (read from what people typed for city/state; anything that can't be matched to a state is listed as Unknown), and you can download a CSV for any one state.</p>
+            </details>
+          </div>
+          <div class="load-error" id="signups-error" role="alert" hidden></div>
           <div class="viewbar">
             <div class="seg" role="group" aria-label="Signups view">
               <button type="button" id="signups-view-list" aria-pressed="true">All signups</button>
@@ -388,28 +501,35 @@
             </div>
           </div>
           <div class="table-wrap" id="signups-list-wrap">
-            <table class="data" id="signups-table">
-              <thead><tr><th>Date</th><th>Name</th><th>Email</th><th>City / State</th><th>State</th><th>Interests</th><th>Email list</th></tr></thead>
-              <tbody id="signups-body"></tbody>
+            <table class="data" id="signups-table" role="table" aria-label="Signups">
+              <thead role="rowgroup"><tr role="row"><th role="columnheader">Date</th><th role="columnheader">Name</th><th role="columnheader">Email</th><th role="columnheader">City / State</th><th role="columnheader">State</th><th role="columnheader">Interests</th><th role="columnheader">Email list</th></tr></thead>
+              <tbody id="signups-body" role="rowgroup"></tbody>
             </table>
           </div>
           <div class="table-wrap" id="signups-states-wrap" hidden>
-            <table class="data" id="signups-states-table">
-              <thead><tr><th>State</th><th class="num">Signups</th><th class="num">Email list</th><th class="num col-share">Share</th><th class="num"><span class="sr-only">Actions</span></th></tr></thead>
-              <tbody id="signups-states-body"></tbody>
+            <table class="data" id="signups-states-table" role="table" aria-label="Signups by state">
+              <thead role="rowgroup"><tr role="row"><th role="columnheader">State</th><th class="num" role="columnheader">Signups</th><th class="num" role="columnheader">Email list</th><th class="num col-share" role="columnheader">Share</th><th class="num" role="columnheader"><span class="sr-only">Actions</span></th></tr></thead>
+              <tbody id="signups-states-body" role="rowgroup"></tbody>
             </table>
           </div>
           <p class="status" id="signups-status" role="status" aria-live="polite"></p>
         </div>
 
-        <div class="tabpanel" id="tab-visits" role="tabpanel" aria-labelledby="tabbtn-visits" hidden>
+        <div class="tabpanel unloaded" id="tab-visits" role="tabpanel" aria-labelledby="tabbtn-visits" hidden>
           <div class="toolbar">
-            <p class="who" id="visits-count">Loading…</p>
+            <p class="who" id="visits-count">Loading visits…</p>
             <div class="row tight">
               <button class="btn btn-small" id="visits-refresh" type="button">Refresh</button>
             </div>
           </div>
-          <p class="note">Website visits per month (Central Time). A visit is one browsing session on jacksonforliberty.com: clicking around to other pages or back to the home page doesn't add more visits, and a new visit starts after the tab is closed or after 30 minutes away (older numbers were recounted the same way). "Unique visitors" counts different browsers. Counting started on November 24, 2026, so there's no history before that. "By state" shows roughly where visitors are, starting November 26, 2026. No cookies or personal details are collected, IP addresses are never saved, and obvious bots are skipped.</p>
+          <div class="note">
+            <p>Website visits to jacksonforliberty.com per month (Central Time).</p>
+            <details>
+              <summary>How visits are counted, and history</summary>
+              <p>A visit is one browsing session: clicking around to other pages or back to the home page doesn't add more visits, and a new visit starts after the tab is closed or after 30 minutes away (older numbers were recounted the same way). "Unique visitors" counts different browsers. Counting started on November 24, 2026, so there's no history before that. "By state" shows roughly where visitors are, starting November 26, 2026. No cookies or personal details are collected, IP addresses are never saved, and obvious bots are skipped.</p>
+            </details>
+          </div>
+          <div class="load-error" id="visits-error" role="alert" hidden></div>
           <div class="viewbar">
             <div class="seg" role="group" aria-label="Visits view">
               <button type="button" id="visits-view-month" aria-pressed="true">By month</button>
@@ -432,7 +552,8 @@
           </div>
           <div id="visits-state-view" hidden>
             <p class="hint" id="visits-state-since" style="margin-bottom:10px"></p>
-            <div class="table-wrap">
+            <div class="load-error" id="visits-state-error" role="alert" hidden></div>
+            <div class="table-wrap" id="visits-state-wrap">
               <table class="data" id="visits-state-table">
                 <thead><tr><th>State</th><th class="num">Visits</th><th class="num">Unique visitors</th><th class="col-share">Share</th></tr></thead>
                 <tbody id="visits-state-body"></tbody>
@@ -446,7 +567,12 @@
 
         <div class="tabpanel" id="tab-team" role="tabpanel" aria-labelledby="tabbtn-team" hidden>
           <p class="note">People on this list can sign in to the portal with a one-time email link and see Signups, Visits, and Team. The Chat tab is private to Brandon and Aaron; adding someone here never gives them chat access. Brandon's and Aaron's addresses can't be removed.</p>
-          <ul class="team" id="team-list"><li class="hint">Loading…</li></ul>
+          <div class="toolbar">
+            <p class="who">Who can sign in</p>
+            <button class="btn btn-small" id="team-refresh" type="button">Refresh</button>
+          </div>
+          <div class="load-error" id="team-error" role="alert" hidden></div>
+          <ul class="team" id="team-list"><li class="hint">Loading team…</li></ul>
           <form id="team-form" class="composer" novalidate>
             <label for="team-email">Add a team member's email</label>
             <input id="team-email" type="email" autocomplete="off" placeholder="name@example.com" maxlength="254" required>
@@ -460,7 +586,7 @@
       </div>
     </section>
 
-    <p class="status" id="boot-status">Loading…</p>
+    <p class="status" id="boot-status">Loading portal…</p>
   </main>
 
   <footer>
@@ -506,6 +632,38 @@
         el.className = "status" + (kind ? " " + kind : "");
       }
 
+      function showLoadError(box, text, retry) {
+        const oldBtn = box.querySelector("button");
+        // Leave an unchanged alert alone so repeated poll failures aren't re-announced.
+        if (!box.hidden && oldBtn && box.dataset.text === text) {
+          oldBtn.textContent = "Retry";
+          oldBtn.removeAttribute("aria-disabled");
+          return;
+        }
+        const hadFocus = box.contains(document.activeElement);
+        box.textContent = "";
+        box.dataset.text = text;
+        const p = document.createElement("p");
+        p.textContent = text;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-small";
+        btn.textContent = "Retry";
+        btn.addEventListener("click", () => {
+          if (btn.getAttribute("aria-disabled") === "true") return;
+          btn.textContent = "Retrying…";
+          btn.setAttribute("aria-disabled", "true");
+          retry();
+        });
+        box.append(p, btn);
+        box.hidden = false;
+        if (hadFocus) btn.focus();
+      }
+      function hideLoadError(box) {
+        box.hidden = true;
+        box.textContent = "";
+      }
+
       function fmtTime(iso) {
         try {
           return new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -517,66 +675,144 @@
       const MAX_PHOTOS = 10;
       const MAX_BYTES = 20 * 1024 * 1024;
       const signed = new Map(); // path -> { url, exp }
-      const pendingSign = new Set();
+      const signing = new Map(); // path -> in-flight request
+      const isFresh = (p) => { const s = signed.get(p); return !!s && s.exp > Date.now() + 60000; };
 
-      async function signPaths(paths) {
+      async function signBatch(paths) {
         const now = Date.now();
-        const need = paths.filter((p) => !pendingSign.has(p) && !(signed.get(p) && signed.get(p).exp > now + 60000));
-        if (!need.length) return;
-        need.forEach((p) => pendingSign.add(p));
-        const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(need, 3600);
-        need.forEach((p) => pendingSign.delete(p));
-        if (error || !data) return;
-        for (const d of data) if (d.signedUrl && d.path) signed.set(d.path, { url: d.signedUrl, exp: now + 3600 * 1000 });
-        document.querySelectorAll(".msg .photo[data-path]").forEach((btn) => {
-          const s = signed.get(btn.dataset.path);
-          const img = btn.querySelector("img");
-          if (s && img && !img.src) img.src = s.url;
-        });
+        try {
+          const { data, error } = await sb.storage.from(BUCKET).createSignedUrls(paths, 3600);
+          if (error) console.error(error);
+          for (const d of data || []) if (d.signedUrl && d.path) signed.set(d.path, { url: d.signedUrl, exp: now + 3600 * 1000 });
+        } catch (e) { console.error(e); }
+        paths.forEach((p) => signing.delete(p));
       }
 
-      function renderPhotos(paths) {
+      async function signPaths(paths) {
+        const need = paths.filter((p) => !isFresh(p) && !signing.has(p));
+        if (need.length) {
+          const job = signBatch(need);
+          need.forEach((p) => signing.set(p, job));
+        }
+        await Promise.all(paths.map((p) => signing.get(p)));
+        paths.forEach(paintPhoto);
+      }
+
+      function setPhotoNote(btn, lines) {
+        let note = btn.querySelector(".photo-note");
+        if (!note) { note = document.createElement("span"); note.className = "photo-note"; btn.appendChild(note); }
+        note.textContent = "";
+        for (const [text, cls] of lines) {
+          const line = document.createElement("span");
+          line.textContent = text;
+          if (cls) line.className = cls;
+          note.appendChild(line);
+        }
+      }
+      function markPhotoFailed(btn) {
+        btn.classList.add("failed");
+        btn.setAttribute("aria-label", "Photo couldn't load. Retry");
+        btn.querySelector("img").removeAttribute("src");
+        setPhotoNote(btn, [["Photo couldn't load"], ["Retry", "retry"]]);
+      }
+      function clearPhotoFailed(btn) {
+        btn.classList.remove("failed");
+        btn.setAttribute("aria-label", "Open photo full size");
+        const note = btn.querySelector(".photo-note");
+        if (note) note.remove();
+      }
+      function paintPhoto(path) {
+        const s = signed.get(path);
+        document.querySelectorAll(".msg .photo[data-path]").forEach((btn) => {
+          const img = btn.querySelector("img");
+          if (btn.dataset.path !== path || !img) return;
+          if (!s) markPhotoFailed(btn);
+          else if (!img.getAttribute("src")) { clearPhotoFailed(btn); img.src = s.url; }
+        });
+      }
+      function retryPhoto(btn, path) {
+        signed.delete(path);
+        setPhotoNote(btn, [["Loading photo…"]]);
+        signPaths([path]);
+      }
+
+      function renderPhotos(paths, msgId) {
         const wrap = document.createElement("div");
         wrap.className = "photos";
-        for (const p of paths) {
+        paths.forEach((p, i) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "photo";
           btn.dataset.path = p;
+          btn.dataset.key = msgId + ":photo" + i;
           btn.setAttribute("aria-label", "Open photo full size");
           const img = document.createElement("img");
           img.alt = "Attached photo";
           img.loading = "lazy";
-          const s = signed.get(p);
-          if (s) img.src = s.url;
+          if (isFresh(p)) img.src = signed.get(p).url;
           img.addEventListener("error", () => {
-            if (!img.src) return;
-            img.remove();
-            const t = document.createElement("span");
-            t.textContent = "Photo (tap to open)";
-            btn.appendChild(t);
+            if (!img.getAttribute("src")) return;
+            // Browsers can't draw HEIC, but the original still opens.
+            if (/\.(heic|heif)$/i.test(p)) { img.remove(); setPhotoNote(btn, [["Photo (tap to open)"]]); }
+            else markPhotoFailed(btn);
           });
           btn.appendChild(img);
-          btn.addEventListener("click", () => openPhoto(p));
+          btn.addEventListener("click", () => {
+            if (btn.classList.contains("failed")) retryPhoto(btn, p);
+            else openPhoto(p, btn);
+          });
           wrap.appendChild(btn);
-        }
+        });
         signPaths(paths);
         return wrap;
       }
 
-      async function openPhoto(path) {
+      // ——— Photo viewer (modal) ———
+      let lightboxOpener = null;
+      function setBackgroundInert(on) {
+        document.querySelectorAll("body > header, body > main, body > footer").forEach((el) => {
+          el.inert = on;
+          if (on) el.setAttribute("aria-hidden", "true");
+          else el.removeAttribute("aria-hidden");
+        });
+        document.body.style.overflow = on ? "hidden" : "";
+      }
+      async function openPhoto(path, opener) {
+        const key = opener && opener.dataset.key;
         await signPaths([path]);
         const s = signed.get(path);
-        if (!s) { setStatus($("send-status"), "Couldn't open that photo. Try refreshing.", "error"); return; }
+        if (!s || $("chat-view").hidden) return;
+        lightboxOpener = opener ? { el: opener, key } : null;
         $("lightbox-img").src = s.url;
         $("lightbox-open").href = s.url;
         $("lightbox").hidden = false;
+        setBackgroundInert(true);
         $("lightbox-close").focus();
       }
-      function closePhoto() { $("lightbox").hidden = true; $("lightbox-img").removeAttribute("src"); }
+      function closePhoto() {
+        if ($("lightbox").hidden) return;
+        $("lightbox").hidden = true;
+        $("lightbox-img").removeAttribute("src");
+        setBackgroundInert(false);
+        if (!lightboxOpener) return;
+        // A new message can re-render the thread while the viewer is open.
+        const el = lightboxOpener.el.isConnected ? lightboxOpener.el
+          : document.querySelector('[data-key="' + lightboxOpener.key + '"]');
+        lightboxOpener = null;
+        if (el) el.focus();
+      }
       $("lightbox-close").addEventListener("click", closePhoto);
       $("lightbox").addEventListener("click", (e) => { if (e.target.id === "lightbox") closePhoto(); });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("lightbox").hidden) closePhoto(); });
+      document.addEventListener("keydown", (e) => {
+        if ($("lightbox").hidden) return;
+        if (e.key === "Escape") { closePhoto(); return; }
+        if (e.key !== "Tab") return;
+        const items = Array.from($("lightbox").querySelectorAll("a[href], button:not([disabled])"));
+        const i = items.indexOf(document.activeElement);
+        const next = i < 0 ? 0 : (i + (e.shiftKey ? items.length - 1 : 1)) % items.length;
+        e.preventDefault();
+        items[next].focus();
+      });
 
       // Pending photos in the composer.
       let pending = []; // { id, file, url, el, path }
@@ -676,16 +912,137 @@
       ["dragleave", "drop"].forEach((t) => composer.addEventListener(t, () => composer.classList.remove("dragover")));
       composer.addEventListener("drop", (e) => { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
 
+      // ——— Messages ———
+      // Aaron and Brandon share the chat, so team messages are never labelled "You".
+      function senderName(m) {
+        if (m.author !== "brandon") return "Assistant";
+        return m.source === "discord" ? "Team via Discord" : "Team";
+      }
+
+      function linkify(text) {
+        const escaped = String(text || "")
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        return escaped.replace(/\bhttps?:\/\/(?:(?!&lt;|&gt;|&quot;)\S)+/gi, (match) => {
+          let url = match, tail = "";
+          const count = (ch) => url.split(ch).length - 1;
+          while (!url.endsWith("&amp;")) {
+            const last = url.slice(-1);
+            const trailing = /[.,!?;:'*]/.test(last) ||
+              (last === ")" && count(")") > count("(")) || (last === "]" && count("]") > count("["));
+            if (!trailing) break;
+            tail = last + tail;
+            url = url.slice(0, -1);
+          }
+          if (/^https?:\/\/$/i.test(url)) return match;
+          return '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + "</a>" + tail;
+        });
+      }
+
+      const CHANGE_WORDS = /\b(change|update|add|remove|replace|fix|swap|edit|delete|publish|rename|move)\b/i;
+      const LIVE_WORDS = /\b(publish(ed)?|live|deployed)\b/i;
+      // Latest team change request that was, or was answered as, live/published.
+      function undoNoteId(rows) {
+        let request = null, id = null;
+        for (const m of rows) {
+          if (m.author === "brandon") request = CHANGE_WORDS.test(m.body || "") ? m : null;
+          if (request && LIVE_WORDS.test(m.body || "")) id = request.id;
+        }
+        return id;
+      }
+
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        } catch (e) {
+          const ta = document.createElement("textarea");
+          ta.value = text; ta.className = "sr-only";
+          document.body.appendChild(ta); ta.select();
+          let ok = false;
+          try { ok = document.execCommand("copy"); } catch (err) {}
+          ta.remove();
+          return ok;
+        }
+      }
+
+      function editAndResend(m) {
+        const ta = $("body");
+        const draft = ta.value.trim();
+        if (draft && draft !== m.body.trim() && !confirm("Replace your unsent draft with this message?")) return;
+        ta.value = m.body;
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+        ta.scrollIntoView({ block: "center" });
+        setStatus($("send-status"), "Edit your message, then press Send. It goes as a new message." +
+          ((m.attachments || []).length ? " Photos aren't re-attached." : ""));
+      }
+
+      function messageActions(m) {
+        const wrap = document.createElement("div");
+        wrap.className = "msg-actions";
+        const add = (name, label, onClick) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "msg-act";
+          btn.dataset.key = m.id + ":" + name;
+          btn.textContent = label;
+          btn.addEventListener("click", () => onClick(btn));
+          wrap.appendChild(btn);
+        };
+        add("copy", "Copy", async (btn) => {
+          const ok = await copyText(m.body);
+          btn.textContent = ok ? "Copied" : "Copy failed";
+          setStatus($("send-status"), ok ? "Message copied." : "Couldn't copy. Select the text instead.", ok ? "ok" : "error");
+          setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+        });
+        if (m.author === "brandon") add("edit", "Edit and resend", () => editAndResend(m));
+        return wrap;
+      }
+
+      // ——— Waiting for a reply ———
+      const SLOW_REPLY_MS = 45000;
+      const RECENT_MS = 15 * 60 * 1000;
+      let sent = null; // { id, at } of the last message sent from this page
+      let waitTimer = null;
+      function updateWaiting() {
+        clearTimeout(waitTimer);
+        const last = Array.from(seen.values()).sort((a, b) => a.created_at.localeCompare(b.created_at)).pop();
+        const mine = !!(last && sent && last.id === sent.id);
+        const since = mine ? sent.at : last ? Date.parse(last.created_at) : 0;
+        const elapsed = Date.now() - since;
+        const waiting = !!last && last.author === "brandon" && (mine || elapsed < RECENT_MS);
+        const slow = waiting && elapsed >= SLOW_REPLY_MS;
+        $("waiting").hidden = !waiting;
+        $("waiting-actions").hidden = !slow;
+        $("waiting-retry").textContent = "Check again";
+        const text = slow ? "Still waiting for the assistant. Replies usually take a few minutes." : "Waiting for assistant…";
+        if ($("waiting-text").textContent !== text) $("waiting-text").textContent = text;
+        if (waiting && !slow) waitTimer = setTimeout(updateWaiting, SLOW_REPLY_MS - elapsed);
+      }
+      $("waiting-retry").addEventListener("click", async () => {
+        $("waiting-retry").textContent = "Checking…";
+        await loadMessages();
+        updateWaiting();
+      });
+      $("waiting-followup").addEventListener("click", () => {
+        const ta = $("body");
+        if (!ta.value.trim()) ta.value = "Following up on my last message.";
+        ta.focus();
+      });
+
       function renderAll() {
         const thread = $("thread");
         const rows = Array.from(seen.values()).sort((a, b) => a.created_at.localeCompare(b.created_at));
         const nearBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 80;
+        const focusKey = thread.contains(document.activeElement) ? document.activeElement.dataset.key : null;
+        const undoId = undoNoteId(rows);
         thread.textContent = "";
         if (!rows.length) {
           const p = document.createElement("p");
           p.className = "empty";
           p.textContent = "No messages yet. Say hello or send your first request.";
           thread.appendChild(p);
+          updateWaiting();
           return;
         }
         for (const m of rows) {
@@ -693,17 +1050,24 @@
           div.className = "msg " + (m.author === "brandon" ? "brandon" : "bot");
           const meta = document.createElement("div");
           meta.className = "meta";
-          meta.textContent = (m.author === "brandon" ? "You" : "Assistant") +
-            (m.source === "discord" ? " via Discord" : "") + " · " + fmtTime(m.created_at);
+          meta.textContent = senderName(m) + " · " + fmtTime(m.created_at);
           div.appendChild(meta);
           const atts = Array.isArray(m.attachments) ? m.attachments : [];
           const isPlaceholder = atts.length && /^\(\d* ?photos? attached\)$/.test(m.body || "");
-          if (atts.length) div.appendChild(renderPhotos(atts));
-          if (!isPlaceholder) {
+          if (atts.length) div.appendChild(renderPhotos(atts, m.id));
+          if (!isPlaceholder && m.body) {
             const body = document.createElement("div");
             body.className = "body";
-            body.textContent = m.body;
+            body.innerHTML = linkify(m.body);
+            body.querySelectorAll("a").forEach((a, i) => { a.dataset.key = m.id + ":link" + i; });
             div.appendChild(body);
+            div.appendChild(messageActions(m));
+          }
+          if (m.id === undoId) {
+            const undo = document.createElement("p");
+            undo.className = "undo-note";
+            undo.textContent = "Ask the assistant to undo if needed.";
+            div.appendChild(undo);
           }
           thread.appendChild(div);
         }
@@ -711,6 +1075,11 @@
           thread.scrollTop = thread.scrollHeight;
           thread.dataset.first = "done";
         }
+        if (focusKey) {
+          const again = thread.querySelector('[data-key="' + focusKey + '"]');
+          if (again) again.focus({ preventScroll: true });
+        }
+        updateWaiting();
       }
 
       function addRows(rows) {
@@ -729,9 +1098,15 @@
           .order("created_at", { ascending: true })
           .limit(500);
         if (error) {
-          setStatus($("send-status"), "Couldn't load messages: " + error.message, "error");
+          console.error(error);
+          if (!seen.size) $("thread").hidden = true;
+          showLoadError($("chat-error"), seen.size
+            ? "Couldn't check for new messages. Check your connection."
+            : "Couldn't load messages. Check your connection and try again.", loadMessages);
           return;
         }
+        hideLoadError($("chat-error"));
+        $("thread").hidden = false;
         if (!seen.size && !data.length) renderAll();
         addRows(data);
       }
@@ -782,6 +1157,7 @@
 
       // ——— Signups ———
       let signups = [];
+      let signupsLoaded = false;
       let signupsView = "list";
       function fmtDate(iso) {
         try { return new Date(iso).toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
@@ -869,14 +1245,26 @@
       }
       async function loadSignups() {
         const status = $("signups-status");
-        setStatus(status, "Loading…");
+        if (signupsLoaded) setStatus(status, "Loading signups…");
+        else $("signups-count").textContent = "Loading signups…";
         const { data, error } = await sb
           .from("signups")
           .select("id, created_at, name, email, city_state, interests, email_list")
           .order("created_at", { ascending: false })
           .limit(5000);
-        if (error) { setStatus(status, "Couldn't load signups: " + error.message, "error"); return; }
+        if (error) {
+          console.error(error);
+          setStatus(status, "");
+          if (!signupsLoaded) $("signups-count").textContent = "Signups unavailable";
+          showLoadError($("signups-error"), signupsLoaded
+            ? "Couldn't refresh signups. Showing the last list that loaded."
+            : "Couldn't load signups. Check your connection and try again.", loadSignups);
+          return;
+        }
         signups = (data || []).map((r) => Object.assign({}, r, { state: parseState(r.city_state) }));
+        signupsLoaded = true;
+        hideLoadError($("signups-error"));
+        $("tab-signups").classList.remove("unloaded");
         renderSignups();
         setStatus(status, "");
       }
@@ -900,11 +1288,15 @@
         // List view
         const tbody = $("signups-body");
         tbody.textContent = "";
+        const labels = Array.from($("signups-table").querySelectorAll("thead th")).map((th) => th.textContent);
         for (const r of shown) {
           const tr = document.createElement("tr");
+          tr.setAttribute("role", "row");
           const cells = [fmtDate(r.created_at), r.name, r.email, r.city_state || "", r.state || "Unknown", r.interests || "", r.email_list ? "Yes" : "No"];
           cells.forEach((v, i) => {
             const td = document.createElement("td");
+            td.setAttribute("role", "cell");
+            td.dataset.label = labels[i];
             if (i === 0) td.className = "nowrap";
             if (i === 2 && v) {
               const a = document.createElement("a");
@@ -916,6 +1308,7 @@
         }
         if (!shown.length) {
           const tr = document.createElement("tr"); const td = document.createElement("td");
+          tr.setAttribute("role", "row"); td.setAttribute("role", "cell");
           td.colSpan = 7; td.className = "hint"; td.textContent = signups.length ? "No signups for this state." : "No signups yet.";
           tr.appendChild(td); tbody.appendChild(tr);
         }
@@ -939,10 +1332,13 @@
           dl.addEventListener("click", () => downloadStateCsv(g.state));
           act.append(view, dl);
           tr.append(name, c, o, sh, act);
+          tr.setAttribute("role", "row");
+          for (const td of tr.children) td.setAttribute("role", "cell");
           sbody.appendChild(tr);
         }
         if (!groups.length) {
           const tr = document.createElement("tr"); const td = document.createElement("td");
+          tr.setAttribute("role", "row"); td.setAttribute("role", "cell");
           td.colSpan = 5; td.className = "hint"; td.textContent = "No signups yet.";
           tr.appendChild(td); sbody.appendChild(tr);
         }
@@ -1017,11 +1413,24 @@
         try { return new Date(y, m - 1, 1).toLocaleDateString([], { month: "short", year: "2-digit" }); }
         catch (e) { return d; }
       }
+      let visitsLoaded = false;
       async function loadVisits() {
         const status = $("visits-status");
-        setStatus(status, "Loading…");
+        if (visitsLoaded) setStatus(status, "Loading visits…");
+        else $("visits-count").textContent = "Loading visits…";
         const { data, error } = await sb.rpc("portal_visits_by_month");
-        if (error) { setStatus(status, "Couldn't load visits: " + error.message, "error"); return; }
+        if (error) {
+          console.error(error);
+          setStatus(status, "");
+          if (!visitsLoaded) $("visits-count").textContent = "Visits unavailable";
+          showLoadError($("visits-error"), visitsLoaded
+            ? "Couldn't refresh visits. Showing the last numbers that loaded."
+            : "Couldn't load visits. Check your connection and try again.", loadVisits);
+          return;
+        }
+        visitsLoaded = true;
+        hideLoadError($("visits-error"));
+        $("tab-visits").classList.remove("unloaded");
         const rows = (data || []).map(r => ({ month: r.month, visits: Number(r.visits) || 0, unique: Number(r.unique_visitors) || 0 }));
         const tbody = $("visits-body");
         tbody.textContent = "";
@@ -1075,10 +1484,21 @@
       let visitsStateRows = [];
       async function loadVisitsByState() {
         const status = $("visits-status");
-        setStatus(status, "Loading…");
+        setStatus(status, "Loading visits…");
         const month = $("visits-month").value || null;
         const { data, error } = await sb.rpc("portal_visits_by_state", { p_month: month });
-        if (error) { setStatus(status, "Couldn't load visits by state: " + error.message, "error"); return; }
+        if (error) {
+          console.error(error);
+          setStatus(status, "");
+          // The rows on screen may belong to a different month, so don't keep them.
+          visitsStateRows = [];
+          $("visits-state-wrap").hidden = true;
+          $("visits-state-csv").disabled = true;
+          showLoadError($("visits-state-error"), "Couldn't load visits by state. Check your connection and try again.", loadVisitsByState);
+          return;
+        }
+        hideLoadError($("visits-state-error"));
+        $("visits-state-wrap").hidden = false;
         visitsStateRows = (data || []).map((r) => ({ region: r.region, visits: Number(r.visits) || 0, unique: Number(r.unique_visitors) || 0, since: r.tracking_since }));
         // States first (most visits first), then Outside the US, then Unknown.
         const rank = (k) => (k === "UNKNOWN" ? 2 : k === "OUTSIDE_US" ? 1 : 0);
@@ -1143,10 +1563,23 @@
       });
 
       // ——— Team ———
+      let teamLoaded = false;
       async function loadTeam() {
         const list = $("team-list");
+        const refresh = $("team-refresh");
+        refresh.textContent = "Refreshing…";
         const { data, error } = await sb.rpc("portal_list_team");
-        if (error) { setStatus($("team-status"), "Couldn't load the team list: " + error.message, "error"); return; }
+        refresh.textContent = "Refresh";
+        if (error) {
+          console.error(error);
+          if (!teamLoaded) list.textContent = "";
+          showLoadError($("team-error"), teamLoaded
+            ? "Couldn't refresh the team list. Showing the last list that loaded."
+            : "Couldn't load the team list. Check your connection and try again.", loadTeam);
+          return;
+        }
+        teamLoaded = true;
+        hideLoadError($("team-error"));
         list.textContent = "";
         const me = ($("who-email").textContent || "").toLowerCase();
         for (const m of data || []) {
@@ -1177,6 +1610,7 @@
         if (email === ($("who-email").textContent || "").toLowerCase()) { await sb.auth.signOut(); return; }
         loadTeam();
       }
+      $("team-refresh").addEventListener("click", loadTeam);
       $("team-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const input = $("team-email");
@@ -1193,9 +1627,16 @@
       });
 
       function showLogin() {
+        closePhoto();
         stopLive();
         seen.clear();
+        sent = null;
+        updateWaiting();
         signups = [];
+        signupsLoaded = visitsLoaded = teamLoaded = false;
+        $("tab-signups").classList.add("unloaded");
+        $("tab-visits").classList.add("unloaded");
+        ["chat-error", "signups-error", "visits-error", "visits-state-error", "team-error"].forEach((id) => hideLoadError($(id)));
         $("chat-view").hidden = true;
         $("login-view").hidden = false;
         bootStatus.hidden = true;
@@ -1207,15 +1648,27 @@
         $("login-view").hidden = true;
         $("chat-view").hidden = false;
         bootStatus.hidden = true;
-        const [{ data: allowed }, { data: chatOk }] = await Promise.all([
+        const [{ data: allowed, error: allowedError }, { data: chatOk, error: chatError }] = await Promise.all([
           sb.rpc("is_portal_user"),
           sb.rpc("is_portal_chat_user")
         ]);
+        const failed = !!(allowedError || chatError);
+        $("tabs").hidden = failed;
+        $("send-form").hidden = failed;
+        $("thread").hidden = failed;
+        if (failed) {
+          console.error(allowedError || chatError);
+          selectTab("chat");
+          showLoadError($("chat-error"), "Couldn't load the portal. Check your connection and try again.", () => showChat(session));
+          return;
+        }
+        hideLoadError($("chat-error"));
         // Chat is limited to Brandon and Aaron (enforced by database security, not just this page).
         const canChat = chatOk === true;
         $("tabbtn-chat").hidden = !canChat;
         if (allowed !== true && !canChat) {
           $("tabbtn-chat").hidden = false;
+          $("thread").textContent = "";
           setStatus($("send-status"), "This account isn't on the campaign team list.", "error");
           return;
         }
@@ -1244,7 +1697,7 @@
         }
         const btn = $("login-btn");
         btn.disabled = true;
-        setStatus(status, "Sending…");
+        setStatus(status, "Sending login link…");
         const { error } = await sb.auth.signInWithOtp({
           email,
           options: { shouldCreateUser: false, emailRedirectTo: REDIRECT_URL }
@@ -1288,7 +1741,7 @@
         }
         const attachments = pending.map((p) => p.path);
         const body = text || (attachments.length === 1 ? "(photo attached)" : "(" + attachments.length + " photos attached)");
-        setStatus(status, "Sending…");
+        setStatus(status, "Sending message…");
         const { data, error } = await sb
           .from("portal_messages")
           .insert({ author: "brandon", body, attachments })
@@ -1301,8 +1754,11 @@
         }
         ta.value = "";
         clearPending();
-        setStatus(status, "Sent. The assistant will reply here.", "ok");
+        setStatus(status, "");
+        sent = { id: data.id, at: Date.now() };
         addRows([data]);
+        // Realtime can deliver the row before the insert returns, in which case nothing re-rendered.
+        updateWaiting();
       });
 
       $("body").addEventListener("keydown", (e) => {
@@ -1326,7 +1782,7 @@
         if (data.session) showChat(data.session);
         else {
           showLogin();
-          if (linkError) setStatus($("login-status"), "That sign-in link didn't work (" + linkError.replace(/\+/g, " ") + "). Request a new one below.", "error");
+          if (linkError) setStatus($("login-status"), "That sign-in link didn't work (" + linkError.replace(/\+/g, " ") + "). Request a new one above.", "error");
         }
       });
     })();
